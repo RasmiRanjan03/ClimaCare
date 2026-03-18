@@ -2,7 +2,8 @@ import { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  HeartPulse,
+  Recycle,
+  Trash2,
   TreePine,
   Footprints,
   MapPin,
@@ -20,7 +21,7 @@ import GlassCard from "@/components/GlassCard";
 const Earth3D = lazy(() => import("@/components/Earth3D"));
 
 const features = [
-  { icon: HeartPulse, title: "Health Risk Analysis", desc: "AI-powered personal health risk scoring based on climate data.", color: "primary" as const },
+  { icon: Trash2, title: "AI Waste Classification", desc: "Identify and categorize waste items for sustainable disposal using AI.", color: "primary" as const },
   { icon: TreePine, title: "Environmental Monitoring", desc: "Real-time environmental risk assessment for your location.", color: "secondary" as const },
   { icon: Footprints, title: "Carbon Footprint", desc: "Track and reduce your personal carbon impact on the planet.", color: "warning" as const },
   { icon: MapPin, title: "Dustbin Locator", desc: "Find and report nearby waste disposal points with AR mapping.", color: "secondary" as const },

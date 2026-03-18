@@ -21,16 +21,8 @@ const userLocationIcon = new L.Icon({
   iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41],
 });
 
-const hospitalSvg = encodeURIComponent(`
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50" width="40" height="50">
-    <path d="M20 0 C9 0 0 9 0 20 C0 34 20 50 20 50 C20 50 40 34 40 20 C40 9 31 0 20 0Z" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5"/>
-    <rect x="17" y="10" width="6" height="20" rx="1.5" fill="white"/>
-    <rect x="10" y="17" width="20" height="6" rx="1.5" fill="white"/>
-  </svg>
-`);
-
 const hospitalIcon = new L.Icon({
-  iconUrl: `data:image/svg+xml,${hospitalSvg}`,
+  iconUrl: "/blood-drop-svgrepo-com.svg",
   iconSize: [40, 50], iconAnchor: [20, 50], popupAnchor: [0, -52], shadowSize: [41, 41],
 });
 
