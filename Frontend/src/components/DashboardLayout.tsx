@@ -12,13 +12,14 @@ import {
   User,
   ChevronLeft,
   Menu,
+  Trash2,
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { title: "Health Risk", path: "/health", icon: HeartPulse },
+  { title: "Waste Classification", path: "/waste", icon: Trash2 },
   { title: "Environment", path: "/environment", icon: TreePine },
   { title: "Hospitals", path: "/hospital", icon: Building2 },
   { title: "Carbon Impact", path: "/carbon", icon: Footprints },

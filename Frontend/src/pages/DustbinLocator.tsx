@@ -8,29 +8,46 @@ import { MapPin, Plus, X, Trash2, Navigation, Info } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import GlassCard from "@/components/GlassCard";
 
-delete L.Icon.Default.prototype._getIconUrl;
+delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
 
-const userLocationIcon = new L.Icon({
-  iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
+const dustbinIcon = new L.Icon({
+  iconUrl: "/dustbin.svg",
+  iconSize: [40, 40],
+  iconAnchor: [20, 40],
+  popupAnchor: [0, -40],
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
   shadowSize: [41, 41],
 });
 
+const userLocationSvg = encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50" width="40" height="50">
+    <path d="M20 0 C9 0 0 9 0 20 C0 34 20 50 20 50 C20 50 40 34 40 20 C40 9 31 0 20 0Z" fill="#dc2626" stroke="#b91c1c" stroke-width="1.5"/>
+    <circle cx="20" cy="20" r="7" fill="white"/>
+    <circle cx="20" cy="20" r="4" fill="#dc2626"/>
+  </svg>
+`);
+
+const userLocationIcon = new L.Icon({
+  iconUrl: `data:image/svg+xml,${userLocationSvg}`,
+  iconSize: [40, 50], iconAnchor: [20, 50], popupAnchor: [0, -52],
+});
+
+const selectedLocationSvg = encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50" width="40" height="50">
+    <path d="M20 0 C9 0 0 9 0 20 C0 34 20 50 20 50 C20 50 40 34 40 20 C40 9 31 0 20 0Z" fill="#16a34a" stroke="#15803d" stroke-width="1.5"/>
+    <circle cx="20" cy="20" r="7" fill="white"/>
+    <circle cx="20" cy="20" r="4" fill="#16a34a"/>
+  </svg>
+`);
+
 const selectedLocationIcon = new L.Icon({
-  iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
+  iconUrl: `data:image/svg+xml,${selectedLocationSvg}`,
+  iconSize: [40, 50], iconAnchor: [20, 50], popupAnchor: [0, -52],
 });
 
 // Handles map click to pick location
@@ -195,6 +212,7 @@ const DustbinLocator = () => {
               <Marker
                 key={d._id}
                 position={[d.lat, d.lng]}
+                icon={dustbinIcon}
                 eventHandlers={{ click: () => setSelected(d._id) }}
               >
                 <Popup>
@@ -224,7 +242,7 @@ const DustbinLocator = () => {
         </GlassCard>
 
         {/* List */}
-        <div className="space-y-3">
+        <div className="space-y-3 max-h-[600px] overflow-y-auto w-full overflow-x-hidden">
           <h3 className="text-lg font-semibold text-foreground mb-3">
             {nearest.length > 0 ? "Nearest Dustbins" : "All Dustbins"}
           </h3>

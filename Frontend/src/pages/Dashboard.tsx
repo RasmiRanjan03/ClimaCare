@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  HeartPulse,
+  LayoutDashboard,
+  Trash2,
+  Recycle,
   TreePine,
   Footprints,
   AlertTriangle,
@@ -16,14 +18,14 @@ import GlassCard from "@/components/GlassCard";
 
 const metrics = [
   {
-    title: "Health Risk Score",
-    value: "72",
-    unit: "/100",
-    change: "+3%",
+    title: "Waste Categorized",
+    value: "124",
+    unit: " kg",
+    change: "+12%",
     trend: "up" as const,
-    icon: HeartPulse,
+    icon: Trash2,
     glow: "primary" as const,
-    desc: "Low-moderate risk",
+    desc: "85% recyclable rate",
   },
   {
     title: "Environmental Risk",
@@ -167,10 +169,10 @@ const Dashboard = () => {
           <h3 className="text-lg font-semibold text-foreground mb-4">Recent Activity</h3>
           <div className="space-y-3">
             {[
-              { text: "Health risk score updated", time: "2 min ago", icon: HeartPulse },
+              { text: "New waste item classified: Recyclable", time: "2 min ago", icon: Trash2 },
               { text: "New climate alert: Heat advisory", time: "15 min ago", icon: AlertTriangle },
               { text: "Carbon footprint reduced by 0.3 tons", time: "1 hour ago", icon: Footprints },
-              { text: "New AI prescription available", time: "3 hours ago", icon: Pill },
+              { text: "Waste sorting efficiency improved", time: "3 hours ago", icon: Recycle },
             ].map((a, i) => (
               <div key={i} className="flex items-center gap-3 py-2 border-b border-border/30 last:border-0">
                 <div className="p-2 rounded-lg bg-muted/30">

@@ -2,7 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { useAppContext } from "./context/AppContext";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
-import HealthRisk from "./pages/HealthRisk";
+import WasteClassification from "./pages/WasteClassification";
 import Environment from "./pages/Environment";
 import CarbonFootprint from "./pages/CarbonFootprint";
 import DustbinLocator from "./pages/DustbinLocator";
@@ -25,7 +25,7 @@ const App = () => {
 
       {/* Protected Routes - accessible only when logged in */}
       <Route path="/dashboard" element={token ? <Dashboard /> : <Navigate to="/signin" />} />
-      <Route path="/health" element={token ? <HealthRisk /> : <Navigate to="/signin" />} />
+      <Route path="/waste" element={token ? <WasteClassification /> : <Navigate to="/signin" />} />
       <Route path="/environment" element={token ? <Environment /> : <Navigate to="/signin" />} />
       <Route path="/hospital" element={token?<HospitalLocator />:<Navigate to="/signin" />} />
       <Route path="/carbon" element={token ? <CarbonFootprint /> : <Navigate to="/signin" />} />
