@@ -1,148 +1,318 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 import { Mail, Lock, User, Eye, EyeOff, ArrowRight, Loader2, Check, AlertCircle, Sparkles } from 'lucide-react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import ParticleBackground from '@/components/ParticleBackground';
+import Navbar from '@/components/Navbar';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const SignupPage = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: ''
-  });
+  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
   const [passwordStrength, setPasswordStrength] = useState(0);
   const [validations, setValidations] = useState({
-    length: false,
-    uppercase: false,
-    number: false,
-    special: false,
+    length: false, uppercase: false, number: false, special: false,
   });
 
-  const validatePassword = (pass) => {
-    const newValidations = {
+  const validatePassword = (pass: string) => {
+    const v = {
       length: pass.length >= 8,
       uppercase: /[A-Z]/.test(pass),
       number: /[0-9]/.test(pass),
       special: /[!@#$%^&*]/.test(pass),
     };
-    setValidations(newValidations);
-    setPasswordStrength(Object.values(newValidations).filter(Boolean).length);
-    return newValidations;
+    setValidations(v);
+    setPasswordStrength(Object.values(v).filter(Boolean).length);
   };
 
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-    if (error) setError("");
+    setFormData(prev => ({ ...prev, [name]: value }));
+    if (error) setError('');
     if (name === 'password') validatePassword(value);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setAuthLoading(true);
     if (!formData.name || !formData.email || !formData.password) {
-      setError("All fields are required");
-      setAuthLoading(false);
+      toast.error('All fields are required');
       return;
     }
     if (!validations.length || !validations.uppercase || !validations.number) {
-      setError("Password must contain 8+ characters, uppercase letter, and number");
-      setAuthLoading(false);
+      setError('Password needs 8+ chars, an uppercase letter, and a number');
       return;
     }
+    setAuthLoading(true);
     try {
       const res = await axios.post(`${API_URL}/api/auth/signup`, formData);
       if (res.data.status === 'success') {
         localStorage.setItem('token', res.data.token);
         localStorage.setItem('user', JSON.stringify(res.data.data.user));
+        toast.success('Account created!');
         navigate('/dashboard');
       } else {
         setError(res.data.message || 'Signup failed');
       }
-    } catch (err) {
+    } catch (err: any) {
       setError(err.response?.data?.message || 'Signup failed');
     } finally {
       setAuthLoading(false);
     }
   };
 
-  // ...existing animation and UI code from your sample...
+  const strengthColors = ['', '#ef4444', '#f97316', '#eab308', '#22c55e'];
+  const strengthLabels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* ...existing animated background and grid code... */}
-      <motion.div className="signup-container relative z-10 w-full max-w-4xl">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-          {/* ...existing left side graphics... */}
-          <motion.div className="p-8 lg:p-12 rounded-3xl bg-gradient-to-br from-slate-800/50 to-purple-900/30 border border-purple-500/20 backdrop-blur-xl">
-            <motion.div className="mb-8">
-              <div className="flex items-center gap-2 mb-3">
-                <Sparkles size={24} className="text-cyan-400" />
-                <h2 className="text-3xl lg:text-4xl font-black text-white">Create Account</h2>
-              </div>
-              <p className="text-purple-300/70 font-medium">Join millions protecting our planet</p>
+    <div className="min-h-screen bg-background relative overflow-hidden flex flex-col">
+      <ParticleBackground />
+      <Navbar />
+
+      <div className="flex-1 flex items-center justify-center px-4 py-20">
+        <div className="w-full max-w-5xl grid lg:grid-cols-2 gap-12 items-center">
+
+          {/* Left Side - Branding */}
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+            className="hidden lg:flex flex-col gap-6"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.3 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-xs text-primary w-fit"
+            >
+              <Sparkles className="w-3 h-3" />
+              Join the Climate Revolution
             </motion.div>
-            {(error) && (
-              <motion.div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-2xl text-red-400 text-sm font-bold flex items-center gap-3 backdrop-blur-sm">
-                <AlertCircle size={18} className="flex-shrink-0" />
-                <span>{error}</span>
-              </motion.div>
-            )}
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <motion.div className="form-input space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-purple-300/70 px-1 block">Full Name</label>
-                <motion.div className="relative group">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-400/50" size={20} />
-                  <input type="text" name="name" value={formData.name} placeholder="John Doe" className="w-full bg-purple-950/30 border border-purple-500/20 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 focus:bg-purple-950/50 transition-all duration-300 text-white placeholder:text-purple-400/40 font-medium" onChange={handleChange} required />
+
+            <h1 className="text-5xl font-extrabold leading-tight">
+              <span className="text-gradient-primary neon-text">CLIMACARE</span>
+              <br />
+              <span className="text-foreground">AI</span>
+            </h1>
+
+            <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
+              Protect Your Health. Protect Your Planet. AI-driven insights connecting climate data to personal wellness.
+            </p>
+
+            <div className="grid grid-cols-2 gap-4 mt-4">
+              {[
+                { val: '98%', label: 'Accuracy Rate' },
+                { val: '50K+', label: 'Active Users' },
+                { val: '120+', label: 'Cities Covered' },
+                { val: '24/7', label: 'Real-time Data' },
+              ].map((s, i) => (
+                <motion.div
+                  key={s.label}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 + i * 0.1 }}
+                  className="glass rounded-xl p-4 text-center"
+                >
+                  <div className="text-2xl font-bold text-gradient-primary mb-1">{s.val}</div>
+                  <div className="text-xs text-muted-foreground">{s.label}</div>
                 </motion.div>
-              </motion.div>
-              <motion.div className="form-input space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-purple-300/70 px-1 block">Email Address</label>
-                <motion.div className="relative group">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-400/50" size={20} />
-                  <input type="email" name="email" value={formData.email} placeholder="you@company.com" className="w-full bg-purple-950/30 border border-purple-500/20 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 focus:bg-purple-950/50 transition-all duration-300 text-white placeholder:text-purple-400/40 font-medium" onChange={handleChange} required />
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Right Side - Form */}
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <div className="glass rounded-2xl p-8 border border-border">
+              {/* Header */}
+              <div className="mb-8">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.3 }}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass text-xs text-primary mb-4"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  Get Started Free
                 </motion.div>
-              </motion.div>
-              <motion.div className="form-input space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-purple-300/70 px-1 block">Password</label>
-                <motion.div className="relative group">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-400/50" size={20} />
-                  <input type={showPassword ? "text" : "password"} name="password" value={formData.password} placeholder="••••••••••" className="w-full bg-purple-950/30 border border-purple-500/20 rounded-2xl py-4 pl-12 pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 focus:bg-purple-950/50 transition-all duration-300 text-white placeholder:text-purple-400/40 font-medium" onChange={handleChange} required />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-purple-400/50 hover:text-cyan-400 transition-colors duration-300">{showPassword ? <EyeOff size={20} /> : <Eye size={20} />}</button>
+                <h2 className="text-3xl font-extrabold text-foreground">Create Account</h2>
+                <p className="text-muted-foreground mt-1">Join millions protecting our planet</p>
+              </div>
+
+              {/* Error */}
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-sm flex items-center gap-3"
+                >
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  {error}
                 </motion.div>
-                {formData.password && (
-                  <motion.div className="space-y-3 mt-4 pt-4 border-t border-purple-500/20">
-                    <div className="flex gap-1">
-                      {[0, 1, 2, 3].map((i) => (
-                        <motion.div key={i} className="flex-1 h-1.5 rounded-full bg-purple-500/20" style={{ backgroundColor: i < passwordStrength ? '#22c55e' : undefined }} />
-                      ))}
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      {Object.entries(validations).map(([key, value]) => (
-                        <motion.div key={key} className={`flex items-center gap-2 ${value ? 'text-cyan-400' : 'text-purple-400/50'}`}>
-                          <motion.div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${value ? 'border-cyan-400 bg-cyan-400/10' : 'border-purple-400/30'}`}>{value && <Check size={12} className="text-cyan-400" />}</motion.div>
-                          <span className="font-medium capitalize">{key === 'length' ? '8+ chars' : key === 'uppercase' ? 'Uppercase' : key === 'number' ? 'Number' : 'Special char'}</span>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </motion.div>
-              <motion.button type="submit" disabled={authLoading} className="w-full mt-8 bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 disabled:from-purple-900 disabled:to-purple-800 disabled:cursor-not-allowed text-white font-black py-4 rounded-2xl flex items-center justify-center gap-3 transition-all duration-300 shadow-xl shadow-purple-600/50 group relative overflow-hidden">
-                {authLoading ? (<><Loader2 className="animate-spin" size={20} /><span>Creating Account...</span></>) : (<><span>Create Account</span><ArrowRight size={20} className="group-hover:translate-x-1 transition-transform duration-300" /></>)}
-              </motion.button>
-            </form>
-            <motion.p className="text-center mt-8 text-sm text-purple-300/70 font-medium">Already have an account?{' '}<Link to="/signin" className="text-cyan-400 font-bold hover:text-cyan-300 transition-colors duration-300">Sign In</Link></motion.p>
+              )}
+
+              {/* Form */}
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {/* Name */}
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground block">
+                    Full Name
+                  </label>
+                  <div className="relative">
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                    <input
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      placeholder="John Doe"
+                      required
+                      className="w-full bg-muted/50 border border-border rounded-xl py-3 pl-11 pr-4 text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all"
+                    />
+                  </div>
+                </div>
+
+                {/* Email */}
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground block">
+                    Email Address
+                  </label>
+                  <div className="relative">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="you@example.com"
+                      required
+                      className="w-full bg-muted/50 border border-border rounded-xl py-3 pl-11 pr-4 text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all"
+                    />
+                  </div>
+                </div>
+
+                {/* Password */}
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground block">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      placeholder="••••••••••"
+                      required
+                      className="w-full bg-muted/50 border border-border rounded-xl py-3 pl-11 pr-11 text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+
+                  {/* Password strength */}
+                  {formData.password && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      className="pt-3 space-y-3"
+                    >
+                      {/* Strength bar */}
+                      <div className="flex items-center gap-2">
+                        <div className="flex gap-1 flex-1">
+                          {[0, 1, 2, 3].map((i) => (
+                            <div
+                              key={i}
+                              className="flex-1 h-1 rounded-full transition-all duration-300"
+                              style={{
+                                backgroundColor: i < passwordStrength
+                                  ? strengthColors[passwordStrength]
+                                  : 'hsl(var(--muted))',
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-xs text-muted-foreground w-10 text-right">
+                          {strengthLabels[passwordStrength]}
+                        </span>
+                      </div>
+
+                      {/* Validation checklist */}
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {[
+                          { key: 'length', label: '8+ characters' },
+                          { key: 'uppercase', label: 'Uppercase' },
+                          { key: 'number', label: 'Number' },
+                          { key: 'special', label: 'Special char' },
+                        ].map(({ key, label }) => (
+                          <div
+                            key={key}
+                            className={`flex items-center gap-1.5 text-xs transition-colors ${
+                              validations[key as keyof typeof validations]
+                                ? 'text-primary'
+                                : 'text-muted-foreground'
+                            }`}
+                          >
+                            <div
+                              className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-all ${
+                                validations[key as keyof typeof validations]
+                                  ? 'border-primary bg-primary/10'
+                                  : 'border-muted-foreground/30'
+                              }`}
+                            >
+                              {validations[key as keyof typeof validations] && (
+                                <Check className="w-2 h-2" />
+                              )}
+                            </div>
+                            {label}
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </div>
+
+                {/* Submit */}
+                <motion.button
+                  type="submit"
+                  disabled={authLoading}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="w-full mt-2 px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {authLoading ? (
+                    <><Loader2 className="w-4 h-4 animate-spin" /><span>Creating Account...</span></>
+                  ) : (
+                    <><span>Create Account</span><ArrowRight className="w-4 h-4" /></>
+                  )}
+                </motion.button>
+              </form>
+
+              <p className="text-center mt-6 text-sm text-muted-foreground">
+                Already have an account?{' '}
+                <Link to="/signin" className="text-primary font-semibold hover:opacity-80 transition-opacity">
+                  Sign in
+                </Link>
+              </p>
+            </div>
           </motion.div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };
