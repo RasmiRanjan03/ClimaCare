@@ -5,7 +5,6 @@ export const getAllDustbins = async (req, res) => {
     console.log('🔄 [GET /api/dustbins] Fetching all dustbins...');
     const bins = await Dustbin.find().sort({ createdAt: -1 });
     console.log('✅ Found', bins.length, 'dustbins');
-    console.log('📊 Data:', bins);
     res.status(200).json(bins);
   } catch (error) {
     console.error('❌ Error fetching dustbins:', error.message);
@@ -18,8 +17,10 @@ export const createDustbin = async (req, res) => {
     console.log('\n📤 [POST /api/dustbins/add] Creating dustbin...');
     const { name, lat, lng, reportedBy, status } = req.body;
     console.log('📋 Request body:', { name, lat, lng, reportedBy, status });
-    console.log('📸 File received:', req.file ? `${req.file.filename} (${req.file.size} bytes)` : 'MISSING');
-    console.log('📸 Files array:', req.files ? Object.keys(req.files) : 'No files array');
+    console.log('📸 File received:', req.file ? `${req.file.fieldname} - ${req.file.originalname}` : 'MISSING');
+    if (req.file) {
+      console.log('📸 Full file object:', JSON.stringify(req.file, null, 2));
+    }
     console.log('📸 Content-Type:', req.get('Content-Type'));
     
     if (!req.file) {
@@ -41,7 +42,7 @@ export const createDustbin = async (req, res) => {
       lng: Number(lng),
       status: status || 'empty', // Defaults to empty if not provided
       reportedBy: reportedBy?.trim() || 'Anonymous',
-      imageUrl: req.file.path
+      imageUrl: req.file.path || req.file.url || req.file.secure_url || req.file.filename
     });
 
     console.log('✅ SUCCESS - Created:', newBin._id);

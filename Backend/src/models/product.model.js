@@ -9,6 +9,8 @@ const productSchema = new mongoose.Schema({
     required: true,
     enum: ['Plastic', 'Metal', 'Glass', 'Paper', 'Others']
   },
+  lat: { type: Number, required: true },
+  lng: { type: Number, required: true },
   image: { type: String },
   seller: { 
     type: mongoose.Schema.Types.ObjectId, 

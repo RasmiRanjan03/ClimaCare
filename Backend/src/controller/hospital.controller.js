@@ -15,10 +15,21 @@ export const getAllRegionHospitals = async (req, res) => {
         `;
 
         const response = await axios.get(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(osmQuery)}`);
+        
+        if (!response.data || !response.data.elements) {
+            console.error('❌ Overpass API returned invalid data:', response.data);
+            return res.status(500).json({ success: false, error: "Invalid data from Overpass API" });
+        }
+
         const hospitals = formatOSMData(response.data.elements);
         console.log(`Fetched ${hospitals.length} hospitals in the region`);
         res.status(200).json({ success: true, count: hospitals.length, data: hospitals });
     } catch (error) {
+        console.error('❌ Error in getAllRegionHospitals:', error);
+        if (error.response) {
+            console.error('   Response data:', error.response.data);
+            console.error('   Response status:', error.response.status);
+        }
         res.status(500).json({ success: false, error: "Failed to fetch region hospitals" });
     }
 };
@@ -38,10 +49,23 @@ export const getNearbyRadiusHospitals = async (req, res) => {
             out center;
         `;
 
+        console.log(`Searching nearby hospitals: lat=${lat}, lon=${lon}, radius=${radius}`);
+
         const response = await axios.get(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(osmQuery)}`);
+        
+        if (!response.data || !response.data.elements) {
+            console.error('❌ Overpass API returned invalid data for nearby search:', response.data);
+            return res.status(500).json({ success: false, error: "Invalid data from Overpass API" });
+        }
+
         const hospitals = formatOSMData(response.data.elements);
         res.status(200).json({ success: true, count: hospitals.length, data: hospitals });
     } catch (error) {
+        console.error('❌ Error in getNearbyRadiusHospitals:', error);
+        if (error.response) {
+            console.error('   Response data:', error.response.data);
+            console.error('   Response status:', error.response.status);
+        }
         res.status(500).json({ success: false, error: "Nearby search failed" });
     }
 };

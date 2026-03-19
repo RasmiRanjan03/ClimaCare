@@ -1,7 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
-import { CloudinaryStorage } from 'multer-storage-cloudinary';
+import  CloudinaryStorage  from 'multer-storage-cloudinary';
 import { protect } from '../middlerware/auth.middleware.js'; // 1. Added protection
 import { 
     createDustbin, 
@@ -13,7 +13,7 @@ const router = express.Router();
 
 // Cloudinary Storage Configuration
 const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
+  cloudinary: { v2: cloudinary },
   params: {
     folder: 'dustbins',
     allowed_formats: ['jpg', 'png', 'jpeg'],
