@@ -1,4 +1,6 @@
 // backend/controller/ai.controller.js
+import axios from 'axios';
+const FASTAPI_URL = "http://127.0.0.1:8000/predict-carbon"
 export const getAQI = async (req, res) => {
   try {
     const { latitude, longitude } = req.query;
@@ -32,3 +34,18 @@ export const chatWithAI = async (req, res) => {
     res.status(500).json({ message: "AI Chat failed" });
   }
 };
+
+export const calculateCarbonFootprint = async (req, res) => {
+  try{
+    const payload = req.body;
+    console.log("Received payload for carbon footprint calculation:", payload);
+    const response = await axios.post(FASTAPI_URL, payload);
+    res.status(200).json({
+      status: 'success',
+      data: response.data
+    });
+    console.log("Carbon footprint calculation successful:", response.data);
+  }catch(error){
+    res.status(500).json({ message: "Failed to calculate carbon footprint" });
+  }
+}

@@ -51,12 +51,12 @@ const CarbonFootprint = () => {
         plastic_waste_kg: parseFloat(form.plasticWasteKg),
       };
 
-      const res = await axios.post(`${API_URL}/api/carbon/predict`, payload, {
+      const res = await axios.post(`${API_URL}/api/ai/carbon-predict`, payload, {
         withCredentials: true,
       });
 
-      console.log(res.data);
-      setResult(res.data);
+      console.log(res.data.data);
+      setResult(res.data.data);
       toast.success("Carbon footprint calculated!");
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Calculation failed");
