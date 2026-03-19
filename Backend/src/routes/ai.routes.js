@@ -6,7 +6,7 @@ import { protect } from '../middlerware/auth.middleware.js';
 const router = express.Router();
 
 // Public or Protected depending on your preference
-router.get('/aqi', getAQI);
+router.post('/aqi', getAQI);
 router.post('/carbon-predict', protect, calculateCarbonFootprint);
 router.post('/chat', protect, chatWithAI);
 

@@ -13,7 +13,17 @@ export interface Dustbin {
   createdAt: string;
   __v: number;
 }
-
+export interface environmentData {
+  aqi: number;
+  status: string;
+  description: string;
+  temp: number;
+  tdescription:string;
+  humidity: number;
+  hdescription:string;
+  uvIndex:number;
+  uvDescription:string;
+}
 export interface Hospital {
   id: number;
   name: string;
@@ -40,6 +50,8 @@ type AppContextType = {
   location: { lat: number; lng: number } | null;
   loading: boolean;
   error: string;
+  environment: environmentData | null;
+  setEnvironment: (data: environmentData) => void;
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -63,6 +75,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   });
   const [dustbins, setDustbins] = useState<Dustbin[]>([]);
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
+  const [environment, setEnvironment] = useState<environmentData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -78,7 +91,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       { enableHighAccuracy: true }
     );
   };
-
+  const fetchEnvironmentData = async (lat: number, lng: number) => {
+    setLoading(true); setError("");
+    try {
+      const res = await axios.post(`${API_URL}/api/ai/aqi`, { latitude: lat, longitude: lng });
+      if(res.data.status === 'success')
+      setEnvironment(res.data.data);
+    else {  
+      setError('Failed to fetch environment data');}
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Failed to fetch environment data');
+    } finally { setLoading(false); }
+  }
   const checkAuth = async () => {
     try {
       const res = await axios.get(`${API_URL}/api/auth/checkAuth`, { withCredentials: true });
@@ -190,6 +214,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   useEffect(() => { fetchAllDustbins(); }, []);
+  useEffect(() => { if (location) { fetchEnvironmentData(location.lat, location.lng); } }, [location]);
   useEffect(() => { getCurrentLocation(); }, []);
   useEffect(() => { checkAuth(); }, []);
   useEffect(() => { fetchAllHospitals(); }, []);
@@ -207,7 +232,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       token, login, logout,
       user, setUser,
       dustbins, setDustbins, addDustbin, fetchAllDustbins, fetchNearbyDustbins,
-      hospitals, fetchAllHospitals, fetchNearbyHospitals,
+      hospitals, fetchAllHospitals, fetchNearbyHospitals,environment, setEnvironment,
       location, loading, error,
     }}>
       {children}

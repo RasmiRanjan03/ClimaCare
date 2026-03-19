@@ -11,6 +11,7 @@ import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.route.js';
 import aiRoutes from './routes/ai.routes.js'
 import hospitalRoute from './routes/hospital.routes.js';
+import weatherRoutes from './routes/weather.routes.js';
 const app = express();
 
 // ✅ Cloudinary Configuration
@@ -64,7 +65,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/dustbins', dustbinRoutes);
 app.use('/api/ai', aiRoutes);
-app.use('/api/hospital',hospitalRoute);
+app.use('/api/hospital', hospitalRoute);
+app.use('/api/weather', weatherRoutes);
 // ✅ 404 Handler
 app.use((req, res) => {
   res.status(404).json({ 
