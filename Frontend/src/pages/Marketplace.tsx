@@ -1,0 +1,492 @@
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  ShoppingBag, 
+  Search, 
+  Plus, 
+  Filter, 
+  Package, 
+  Tag, 
+  Trash2, 
+  CheckCircle,
+  AlertCircle,
+  X,
+  History,
+  TrendingUp,
+  Store
+} from "lucide-react";
+import DashboardLayout from "@/components/DashboardLayout";
+import GlassCard from "@/components/GlassCard";
+import { useAppContext } from "@/context/AppContext";
+
+import axios from 'axios';
+
+const categories = ['All', 'Plastic', 'Metal', 'Glass', 'Paper', 'Others'];
+
+const Marketplace = () => {
+  const { token, user } = useAppContext();
+  const [products, setProducts] = useState<any[]>([]);
+  const [myListings, setMyListings] = useState<any[]>([]);
+  const [myPurchases, setMyPurchases] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<'browse' | 'my-activity'>('browse');
+  const [filter, setFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Form State
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    price: '',
+    category: 'Plastic',
+    condition: 'Used',
+    image: ''
+  });
+
+  const API_URL = 'http://localhost:5000';
+
+  const fetchProducts = async () => {
+    try {
+      setLoading(true);
+      const { data } = await axios.get(`${API_URL}/api/products`);
+      if (data.status === 'success') {
+        setProducts(data.data);
+      }
+    } catch (err) {
+      console.error("Error fetching products:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchMyActivity = async () => {
+    try {
+      // Fetch Listings
+      const resList = await axios.get(`${API_URL}/api/products/my-listings`);
+      if (resList.data.status === 'success') setMyListings(resList.data.data);
+
+      // Fetch Purchases
+      const resPurch = await axios.get(`${API_URL}/api/products/my-purchases`);
+      if (resPurch.data.status === 'success') setMyPurchases(resPurch.data.data);
+    } catch (err) {
+      console.error("Error fetching activity:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchProducts();
+    if (token) fetchMyActivity();
+  }, [token]);
+
+  const handleCreateProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setIsSubmitting(true);
+      const { data } = await axios.post(`${API_URL}/api/products`, formData);
+      if (data.status === 'success') {
+        setShowAddModal(false);
+        setFormData({ name: '', description: '', price: '', category: 'Plastic', condition: 'Used', image: '' });
+        fetchProducts();
+        fetchMyActivity();
+      }
+    } catch (err) {
+      console.error("Error creating product:", err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleBuyProduct = async (productId: string) => {
+    try {
+      const { data } = await axios.patch(`${API_URL}/api/products/${productId}/buy`);
+      if (data.status === 'success') {
+        fetchProducts();
+        fetchMyActivity();
+      }
+    } catch (err: any) {
+      console.error("Error buying product:", err);
+      alert(err.response?.data?.message || "Failed to buy product");
+    }
+  };
+
+  const filteredProducts = products.filter(p => 
+    (filter === 'All' || p.category === filter) &&
+    (p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+     p.description.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+
+  return (
+    <DashboardLayout>
+      <div className="flex flex-col gap-8">
+        {/* Header Section */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-3">
+              <ShoppingBag className="w-8 h-8 text-primary" />
+              Marketplace
+            </h1>
+            <p className="text-muted-foreground">Buy and sell recycled products to help the environment</p>
+          </div>
+          <button 
+            onClick={() => setShowAddModal(true)}
+            className="flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-2xl font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
+          >
+            <Plus className="w-5 h-5" />
+            Sell Item
+          </button>
+        </div>
+
+        {/* Stats Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <GlassCard className="flex flex-col gap-2" hover={false}>
+             <div className="p-2 w-fit rounded-lg bg-primary/10 text-primary">
+                <Store className="w-5 h-5" />
+             </div>
+             <div className="text-2xl font-bold">{products.length}</div>
+             <div className="text-sm text-muted-foreground">Items available</div>
+          </GlassCard>
+          <GlassCard className="flex flex-col gap-2" hover={false}>
+             <div className="p-2 w-fit rounded-lg bg-secondary/10 text-secondary">
+                <CheckCircle className="w-5 h-5" />
+             </div>
+             <div className="text-2xl font-bold">{myPurchases.length}</div>
+             <div className="text-sm text-muted-foreground">Your Purchases</div>
+          </GlassCard>
+          <GlassCard className="flex flex-col gap-2" hover={false}>
+             <div className="p-2 w-fit rounded-lg bg-warning/10 text-warning">
+                <TrendingUp className="w-5 h-5" />
+             </div>
+             <div className="text-2xl font-bold">{myListings.length}</div>
+             <div className="text-sm text-muted-foreground">Your Listings</div>
+          </GlassCard>
+        </div>
+
+        {/* Tabs and Search */}
+        <div className="flex flex-col gap-6">
+          <div className="flex items-center border-b border-border/50 p-1 bg-muted/30 rounded-xl w-fit">
+            <button 
+              onClick={() => setActiveTab('browse')}
+              className={`px-6 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === 'browse' ? 'bg-primary text-primary-foreground shadow-md' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              Browse
+            </button>
+            <button 
+              onClick={() => setActiveTab('my-activity')}
+              className={`px-6 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === 'my-activity' ? 'bg-primary text-primary-foreground shadow-md' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              My Activity
+            </button>
+          </div>
+
+          {activeTab === 'browse' && (
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input 
+                  type="text" 
+                  placeholder="Search products..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-muted/30 border border-border/50 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+                />
+              </div>
+              <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
+                {categories.map(cat => (
+                  <button 
+                    key={cat}
+                    onClick={() => setFilter(cat)}
+                    className={`px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${filter === cat ? 'bg-secondary text-secondary-foreground' : 'bg-muted/30 text-muted-foreground hover:bg-muted/50'}`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Products Grid */}
+        {activeTab === 'browse' ? (
+          loading ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-4">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+              <p className="text-muted-foreground font-medium">Fetching available items...</p>
+            </div>
+          ) : filteredProducts.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredProducts.map((product, i) => (
+                <motion.div
+                  key={product._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                >
+                  <GlassCard className="group h-full flex flex-col p-0 overflow-hidden border-border/50" hover={true}>
+                    <div className="aspect-[4/3] bg-muted/30 relative">
+                      {product.image ? (
+                        <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/30">
+                          <Package className="w-16 h-16" />
+                        </div>
+                      )}
+                      <div className="absolute top-3 left-3 flex gap-2">
+                        <span className="px-2 py-1 bg-background/80 backdrop-blur-md rounded-lg text-[10px] font-bold text-primary uppercase tracking-wider border border-primary/20">
+                          {product.category}
+                        </span>
+                        <span className={`px-2 py-1 bg-background/80 backdrop-blur-md rounded-lg text-[10px] font-bold uppercase tracking-wider border ${
+                          product.condition === 'New' ? 'text-green-500 border-green-500/20' : 
+                          product.condition === 'Refurbished' ? 'text-blue-500 border-blue-500/20' : 
+                          'text-orange-500 border-orange-500/20'
+                        }`}>
+                          {product.condition}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-4 flex-1 flex flex-col">
+                      <div className="flex justify-between items-start mb-2 gap-2">
+                        <h3 className="font-bold text-foreground line-clamp-1">{product.name}</h3>
+                        <div className="text-lg font-bold text-primary">₹{product.price}</div>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-4 line-clamp-2 flex-1">
+                        {product.description}
+                      </p>
+                      <div className="flex items-center justify-between mt-auto pt-4 border-t border-border/30">
+                        <div className="flex items-center gap-2">
+                           <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary italic">
+                              {product.seller?.name?.charAt(0) || 'S'}
+                           </div>
+                           <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-tight">
+                              {product.seller?.name || 'Seller'}
+                           </span>
+                        </div>
+                        <button 
+                          onClick={() => handleBuyProduct(product._id)}
+                          className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-bold hover:opacity-90 transition-opacity"
+                        >
+                          Buy
+                        </button>
+                      </div>
+                    </div>
+                  </GlassCard>
+                </motion.div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-20 bg-muted/10 rounded-3xl border-2 border-dashed border-border/50">
+              <Package className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
+              <h3 className="text-lg font-bold text-foreground opacity-50">No products found</h3>
+              <p className="text-muted-foreground text-sm">Be the first one to list an item in this category!</p>
+            </div>
+          )
+        ) : (
+          /* My Activity Content */
+          <div className="grid lg:grid-cols-2 gap-8">
+            {/* My Listings */}
+            <div className="flex flex-col gap-4">
+               <h3 className="text-xl font-bold flex items-center gap-2">
+                  <Tag className="w-5 h-5 text-warning" />
+                  Your Listings
+               </h3>
+               <div className="flex flex-col gap-3">
+                  {myListings.length > 0 ? (
+                    myListings.map(p => (
+                      <GlassCard key={p._id} className="p-4 flex items-center justify-between border-border/30" hover={false}>
+                        <div className="flex items-center gap-4">
+                           <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center">
+                              <Package className="w-6 h-6 text-muted-foreground/50" />
+                           </div>
+                           <div>
+                              <div className="font-bold text-sm">{p.name}</div>
+                              <div className="text-xs text-muted-foreground">₹{p.price} • {p.status}</div>
+                           </div>
+                        </div>
+                        {p.status === 'Available' && (
+                          <div className="flex items-center gap-2">
+                             <div className="px-2 py-1 bg-green-500/10 text-green-500 rounded text-[10px] font-bold">LIVE</div>
+                          </div>
+                        )}
+                        {p.status === 'Sold' && (
+                           <div className="px-2 py-1 bg-secondary/10 text-secondary rounded text-[10px] font-bold">SOLD</div>
+                        )}
+                      </GlassCard>
+                    ))
+                  ) : (
+                    <div className="p-8 text-center bg-muted/10 rounded-2xl border border-dashed border-border/50">
+                      <p className="text-xs text-muted-foreground">You haven't listed anything yet.</p>
+                    </div>
+                  )}
+               </div>
+            </div>
+
+            {/* My Purchases */}
+            <div className="flex flex-col gap-4">
+               <h3 className="text-xl font-bold flex items-center gap-2">
+                  <History className="w-5 h-5 text-secondary" />
+                  Recent Purchases
+               </h3>
+               <div className="flex flex-col gap-3">
+                  {myPurchases.length > 0 ? (
+                    myPurchases.map(p => (
+                      <GlassCard key={p._id} className="p-4 flex items-center justify-between border-border/30" hover={false}>
+                        <div className="flex items-center gap-4">
+                           <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center">
+                              <CheckCircle className="w-6 h-6 text-secondary" />
+                           </div>
+                           <div>
+                              <div className="font-bold text-sm">{p.name}</div>
+                              <div className="text-xs text-muted-foreground">₹{p.price} • Bought from {p.seller?.name || 'Seller'}</div>
+                           </div>
+                        </div>
+                      </GlassCard>
+                    ))
+                  ) : (
+                    <div className="p-8 text-center bg-muted/10 rounded-2xl border border-dashed border-border/50">
+                      <p className="text-xs text-muted-foreground">No purchases yet. Start shopping!</p>
+                    </div>
+                  )}
+               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Add Product Modal */}
+        <AnimatePresence>
+          {showAddModal && (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setShowAddModal(false)}
+                className="absolute inset-0 bg-background/80 backdrop-blur-md"
+              />
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                className="relative w-full max-w-xl bg-card border border-border rounded-3xl overflow-hidden shadow-2xl"
+              >
+                <div className="p-6 border-b border-border/50 flex items-center justify-between bg-primary/5">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/20 rounded-xl text-primary">
+                      <ShoppingBag className="w-5 h-5" />
+                    </div>
+                    <h2 className="text-xl font-bold">List Recycled Product</h2>
+                  </div>
+                  <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-muted rounded-full transition-colors">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleCreateProduct} className="p-6 flex flex-col gap-4">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Product Name</label>
+                      <input 
+                        type="text" 
+                        required
+                        value={formData.name}
+                        onChange={(e) => setFormData({...formData, name: e.target.value})}
+                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        placeholder="e.g. Recycled Glass Vase"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Price (₹)</label>
+                      <input 
+                        type="number" 
+                        required
+                        value={formData.price}
+                        onChange={(e) => setFormData({...formData, price: e.target.value})}
+                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        placeholder="0.00"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Category</label>
+                      <select 
+                        value={formData.category}
+                        onChange={(e) => setFormData({...formData, category: e.target.value})}
+                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      >
+                        {categories.filter(c => c !== 'All').map(c => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Condition</label>
+                      <select 
+                        value={formData.condition}
+                        onChange={(e) => setFormData({...formData, condition: e.target.value})}
+                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      >
+                        <option value="New">New</option>
+                        <option value="Used">Used</option>
+                        <option value="Refurbished">Refurbished</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Description</label>
+                    <textarea 
+                      required
+                      value={formData.description}
+                      onChange={(e) => setFormData({...formData, description: e.target.value})}
+                      className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[100px] resize-none"
+                      placeholder="Describe the product and its recycled content..."
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Image URL (Optional)</label>
+                    <input 
+                      type="text" 
+                      value={formData.image}
+                      onChange={(e) => setFormData({...formData, image: e.target.value})}
+                      className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      placeholder="https://example.com/image.jpg"
+                    />
+                  </div>
+
+                  <div className="mt-4 flex gap-4">
+                    <button 
+                      type="button"
+                      onClick={() => setShowAddModal(false)}
+                      className="flex-1 py-4 px-6 rounded-2xl font-bold bg-muted/50 text-foreground hover:bg-muted transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button 
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="flex-1 py-4 px-6 rounded-2xl font-bold bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                    >
+                      {isSubmitting ? (
+                        <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"></div>
+                      ) : (
+                        <>
+                          <Tag className="w-5 h-5" />
+                          List Product
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default Marketplace;
