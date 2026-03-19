@@ -14,6 +14,7 @@ import {
   Menu,
   Trash2,
   ShoppingBag,
+  Truck,
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ const navItems = [
   { title: "Hospitals", path: "/hospital", icon: Building2 },
   { title: "Carbon Impact", path: "/carbon", icon: Footprints },
   { title: "Dustbin Locator", path: "/dustbin", icon: MapPin },
+  { title: "Collect Garbage", path: "/collect", icon: Truck },
   { title: "Prescription", path: "/prescription", icon: Pill },
   { title: "Marketplace", path: "/marketplace", icon: ShoppingBag },
   { title: "Profile", path: "/profile", icon: User },
