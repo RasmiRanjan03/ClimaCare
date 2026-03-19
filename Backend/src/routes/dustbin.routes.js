@@ -1,12 +1,12 @@
 import express from 'express';
 import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
-import  CloudinaryStorage  from 'multer-storage-cloudinary';
+import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import { protect } from '../middlerware/auth.middleware.js'; // 1. Added protection
 import { 
     createDustbin, 
     getAllDustbins, 
-    getNearbyDustbins 
+    getNearbyDustbins ,updateDustbinStatus
 } from '../controller/dustbin.controller.js';
 
 const router = express.Router();
@@ -76,7 +76,10 @@ router.get('/', getAllDustbins);
 // Note: 'protect' must come BEFORE upload to verify user first
 router.post('/add', protect, upload.single('image'), handleUploadErrors, createDustbin);
 
+// 3b. PRIVATE: Alternative endpoint for 'photo' field name
+router.post('/add-photo', protect, upload.single('photo'), handleUploadErrors, createDustbin);
+
 // 4. FIND NEARBY: Uses POST so you can send {lat, lng} in req.body easily
 router.post('/get-bin', getNearbyDustbins);
-
+router.patch('/:id/status', protect, updateDustbinStatus);
 export default router;

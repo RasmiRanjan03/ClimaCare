@@ -16,13 +16,18 @@ export const getAllDustbins = async (req, res) => {
 export const createDustbin = async (req, res) => {
   try {
     console.log('\n📤 [POST /api/dustbins/add] Creating dustbin...');
-    const { name, lat, lng, reportedBy } = req.body;
-    console.log('📋 Request body:', { name, lat, lng, reportedBy });
-    console.log('📸 File:', req.file ? `${req.file.filename} (${req.file.size} bytes)` : 'MISSING');
+    const { name, lat, lng, reportedBy, status } = req.body;
+    console.log('📋 Request body:', { name, lat, lng, reportedBy, status });
+    console.log('📸 File received:', req.file ? `${req.file.filename} (${req.file.size} bytes)` : 'MISSING');
+    console.log('📸 Files array:', req.files ? Object.keys(req.files) : 'No files array');
+    console.log('📸 Content-Type:', req.get('Content-Type'));
     
     if (!req.file) {
       console.warn('❌ VALIDATION: No file uploaded');
-      return res.status(400).json({ status: 'error', message: 'Photo is mandatory!' });
+      return res.status(400).json({ 
+        status: 'error', 
+        message: 'Photo is mandatory! Please send the file with field name "image"' 
+      });
     }
 
     if (!name || !lat || !lng) {
@@ -30,20 +35,15 @@ export const createDustbin = async (req, res) => {
       return res.status(400).json({ status: 'error', message: 'Name, latitude, and longitude are required' });
     }
 
-    const parsedLat = Number(lat);
-    const parsedLng = Number(lng);
-    if (isNaN(parsedLat) || isNaN(parsedLng)) {
-      console.warn('❌ VALIDATION: Invalid coordinates');
-      return res.status(400).json({ status: 'error', message: 'Coordinates must be valid numbers' });
-    }
-
     const newBin = await Dustbin.create({
       name: name.trim(),
-      lat: parsedLat,
-      lng: parsedLng,
+      lat: Number(lat),
+      lng: Number(lng),
+      status: status || 'empty', // Defaults to empty if not provided
       reportedBy: reportedBy?.trim() || 'Anonymous',
       imageUrl: req.file.path
     });
+
     console.log('✅ SUCCESS - Created:', newBin._id);
     res.status(201).json({ status: 'success', message: 'Dustbin added successfully!', data: newBin });
   } catch (error) {
@@ -91,5 +91,40 @@ export const getNearbyDustbins = async (req, res) => {
   } catch (error) {
     console.error('❌ Error fetching nearby dustbins:', error.message);
     res.status(500).json({ message: error.message });
+  }
+};
+
+
+export const updateDustbinStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    // Validate status value
+    const validStatuses = ['empty', 'mid', 'full'];
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ 
+        status: 'error', 
+        message: `Invalid status. Must be one of: ${validStatuses.join(', ')}` 
+      });
+    }
+
+    const updatedBin = await Dustbin.findByIdAndUpdate(
+      id, 
+      { status }, 
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedBin) {
+      return res.status(404).json({ status: 'error', message: 'Dustbin not found' });
+    }
+
+    res.status(200).json({ 
+      status: 'success', 
+      message: `Status updated to ${status}`, 
+      data: updatedBin 
+    });
+  } catch (error) {
+    res.status(500).json({ status: 'error', message: error.message });
   }
 };
