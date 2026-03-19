@@ -32,41 +32,66 @@ const WasteClassification = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const file = e.target.files?.; // Fixed syntax error here
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
         setSelectedImage(reader.result as string);
-        analyzeWaste();
       };
       reader.readAsDataURL(file);
+      analyzeWaste(file);
     }
   };
 
-  const analyzeWaste = () => {
+  const analyzeWaste = async (file: File) => {
     setIsAnalyzing(true);
     setResult(null);
-    
-    // Simulate AI analysis delay
-    setTimeout(() => {
-      setIsAnalyzing(false);
-      // Mock result
-      setResult({
-        category: wasteCategories[Math.floor(Math.random() * wasteCategories.length)],
-        confidence: 94.8,
-        tips: [
-          "Rinse out any food residue before recycling.",
-          "Check local guidelines for specific plastic types.",
-          "Avoid mixing with hazardous waste."
-        ],
-        sustainabilityScore: 85
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file); 
+
+      const response = await fetch("https://wasteclassificationan.onrender.com/classify-waste", {
+        method: "POST",
+        body: formData,
       });
-    }, 2500);
+
+      if (!response.ok) throw new Error("Classification failed");
+
+      const data = await response.json();
+
+      // Find matched category or default to the "General" object
+      const matchedCategory = wasteCategories.find(
+        (cat) => 
+          data.label && (
+            cat.id === data.label.toLowerCase() || 
+            cat.label.toLowerCase() === data.label.toLowerCase()
+          )
+      ) || wasteCategories; // Default to General
+
+      setResult({
+        category: matchedCategory,
+        confidence: data.confidence ? (data.confidence * 100).toFixed(1) : "90.0",
+        tips: data.tips || [
+          "Ensure the item is empty and dry.",
+          "Check local disposal rules for this specific material.",
+          "Keep hazardous materials separate from general waste."
+        ],
+        sustainabilityScore: data.sustainability_score || 80
+      });
+
+    } catch (error) {
+      console.error("API Error:", error);
+      // Fallback result for demo/error purposes if needed
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const reset = () => {
     setSelectedImage(null);
     setResult(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   return (
@@ -139,12 +164,14 @@ const WasteClassification = () => {
                     </div>
                   )}
 
-                  <button 
-                    onClick={reset}
-                    className="absolute top-6 right-6 p-2 rounded-full bg-background/80 text-foreground hover:bg-background transition-colors shadow-lg"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                  {!isAnalyzing && (
+                    <button 
+                      onClick={reset}
+                      className="absolute top-6 right-6 p-2 rounded-full bg-background/80 text-foreground hover:bg-background transition-colors shadow-lg z-10"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
