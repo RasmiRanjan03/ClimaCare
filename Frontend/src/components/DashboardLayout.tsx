@@ -8,7 +8,6 @@ import {
   Footprints,
   MapPin,
   Building2,
-  Pill,
   User,
   ChevronLeft,
   Menu,
@@ -30,6 +29,7 @@ const navItems = [
   { title: "Dustbin Locator", path: "/dustbin", icon: MapPin },
   { title: "Collect Garbage", path: "/collect", icon: Truck },
   { title: "Prescription", path: "/prescription", icon: Pill },
+
   { title: "Marketplace", path: "/marketplace", icon: ShoppingBag },
   { title: "Profile", path: "/profile", icon: User },
 ];

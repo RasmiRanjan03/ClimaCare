@@ -1,8 +1,10 @@
 import express from 'express';
 import multer from 'multer';
+
 import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import cloudinary from 'cloudinary';
 import { protect } from '../middlerware/auth.middleware.js';
+
 import { 
   getAllDustbins, 
   createDustbin, 
@@ -15,7 +17,9 @@ import {
 const router = express.Router();
 
 const storage = new CloudinaryStorage({
+
   cloudinary,
+
   params: {
     folder: 'dustbins',
     allowed_formats: ['jpg', 'png', 'jpeg'],

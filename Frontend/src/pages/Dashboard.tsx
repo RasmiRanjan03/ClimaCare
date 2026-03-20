@@ -7,7 +7,6 @@ import {
   TreePine,
   Footprints,
   AlertTriangle,
-  Pill,
   Activity,
   TrendingUp,
   TrendingDown,
@@ -56,16 +55,6 @@ const metrics = [
     icon: AlertTriangle,
     glow: "danger" as const,
     desc: "Heat advisory",
-  },
-  {
-    title: "AI Prescription",
-    value: "5",
-    unit: " active",
-    change: "New",
-    trend: "up" as const,
-    icon: Pill,
-    glow: "primary" as const,
-    desc: "Updated today",
   },
 ];
 

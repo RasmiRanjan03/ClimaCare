@@ -7,7 +7,6 @@ import {
   TreePine,
   Footprints,
   MapPin,
-  Pill,
   Shield,
   Zap,
   Globe,
@@ -25,7 +24,6 @@ const features = [
   { icon: TreePine, title: "Environmental Monitoring", desc: "Real-time environmental risk assessment for your location.", color: "secondary" as const },
   { icon: Footprints, title: "Carbon Footprint", desc: "Track and reduce your personal carbon impact on the planet.", color: "warning" as const },
   { icon: MapPin, title: "Dustbin Locator", desc: "Find and report nearby waste disposal points with AR mapping.", color: "secondary" as const },
-  { icon: Pill, title: "AI Prescriptions", desc: "Personalized sustainable health and lifestyle recommendations.", color: "primary" as const },
   { icon: Shield, title: "Climate Alerts", desc: "Early warning system for climate-related health hazards.", color: "danger" as const },
 ];
 

@@ -3,6 +3,9 @@ import Dustbin from '../models/dustbin.model.js';
 export const getAllDustbins = async (req, res) => {
   try {
     const bins = await Dustbin.find().sort({ createdAt: -1 });
+
+    console.log('✅ Found', bins.length, 'dustbins');
+
     res.status(200).json(bins);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -12,6 +15,14 @@ export const getAllDustbins = async (req, res) => {
 export const createDustbin = async (req, res) => {
   try {
     const { name, lat, lng, reportedBy, status } = req.body;
+
+    console.log('📋 Request body:', { name, lat, lng, reportedBy, status });
+    console.log('📸 File received:', req.file ? `${req.file.fieldname} - ${req.file.originalname}` : 'MISSING');
+    if (req.file) {
+      console.log('📸 Full file object:', JSON.stringify(req.file, null, 2));
+    }
+    console.log('📸 Content-Type:', req.get('Content-Type'));
+
     
     if (!req.file) {
       return res.status(400).json({ 
@@ -30,7 +41,7 @@ export const createDustbin = async (req, res) => {
       lng: Number(lng),
       status: status || 'empty',
       reportedBy: reportedBy?.trim() || 'Anonymous',
-      imageUrl: req.file.path
+      imageUrl: req.file.path || req.file.url || req.file.secure_url || req.file.filename
     });
 
     res.status(201).json({ status: 'success', message: 'Dustbin added successfully!', data: newBin });

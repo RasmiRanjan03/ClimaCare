@@ -13,7 +13,8 @@ import {
   X,
   History,
   TrendingUp,
-  Store
+  Store,
+  MapPin
 } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import GlassCard from "@/components/GlassCard";
@@ -24,7 +25,7 @@ import axios from 'axios';
 const categories = ['All', 'Plastic', 'Metal', 'Glass', 'Paper', 'Others'];
 
 const Marketplace = () => {
-  const { token, user } = useAppContext();
+  const { token, user, location: userLocation } = useAppContext();
   const [products, setProducts] = useState<any[]>([]);
   const [myListings, setMyListings] = useState<any[]>([]);
   const [myPurchases, setMyPurchases] = useState<any[]>([]);
@@ -34,6 +35,8 @@ const Marketplace = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isNearbyFilterActive, setIsNearbyFilterActive] = useState(false);
+  const [radius, setRadius] = useState(10); // Default 10km
 
   // Form State
   const [formData, setFormData] = useState({
@@ -42,7 +45,7 @@ const Marketplace = () => {
     price: '',
     category: 'Plastic',
     condition: 'Used',
-    image: ''
+    image: null as File | null
   });
 
   const API_URL = 'http://localhost:5000';
@@ -76,18 +79,71 @@ const Marketplace = () => {
   };
 
   useEffect(() => {
-    fetchProducts();
+    const timer = setTimeout(() => {
+      if (isNearbyFilterActive && userLocation) {
+        fetchNearbyProducts();
+      } else {
+        fetchProducts();
+      }
+    }, 300); // 300ms debounce
+    
     if (token) fetchMyActivity();
-  }, [token]);
+    return () => clearTimeout(timer);
+  }, [token, isNearbyFilterActive, radius]);
+
+  const fetchNearbyProducts = async () => {
+    if (!userLocation) return;
+    try {
+      setLoading(true);
+      const { data } = await axios.post(`${API_URL}/api/products/nearby`, {
+        lat: userLocation.lat,
+        lng: userLocation.lng,
+        radius: radius
+      });
+      if (data.status === 'success') {
+        setProducts(data.data);
+      }
+    } catch (err) {
+      console.error("Error fetching nearby products:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       setIsSubmitting(true);
-      const { data } = await axios.post(`${API_URL}/api/products`, formData);
+      const dataToSend = new FormData();
+      dataToSend.append('name', formData.name);
+      dataToSend.append('description', formData.description);
+      dataToSend.append('price', formData.price);
+      dataToSend.append('category', formData.category);
+      dataToSend.append('condition', formData.condition);
+      
+      // Use current location
+      if (userLocation) {
+        dataToSend.append('lat', String(userLocation.lat));
+        dataToSend.append('lng', String(userLocation.lng));
+      } else {
+        // Fallback for Bhubaneswar if no location
+        dataToSend.append('lat', "20.296");
+        dataToSend.append('lng', "85.824");
+      }
+
+      if (formData.image) {
+        dataToSend.append('image', formData.image);
+      }
+
+      const { data } = await axios.post(`${API_URL}/api/products`, dataToSend, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+
       if (data.status === 'success') {
         setShowAddModal(false);
-        setFormData({ name: '', description: '', price: '', category: 'Plastic', condition: 'Used', image: '' });
+        setFormData({ name: '', description: '', price: '', category: 'Plastic', condition: 'Used', image: null });
         fetchProducts();
         fetchMyActivity();
       }
@@ -192,12 +248,47 @@ const Marketplace = () => {
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-muted/30 border border-border/50 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
                 />
               </div>
-              <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
+              <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar items-center">
+                <button 
+                  onClick={() => setIsNearbyFilterActive(!isNearbyFilterActive)}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 ${isNearbyFilterActive ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105' : 'bg-muted/30 text-muted-foreground hover:bg-muted/50 border border-primary/20'}`}
+                >
+                  <MapPin className={`w-3.5 h-3.5 ${isNearbyFilterActive ? 'animate-pulse' : ''}`} />
+                  Nearby
+                </button>
+                
+                {isNearbyFilterActive && (
+                  <motion.div 
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: 'auto' }}
+                    className="flex items-center gap-3 bg-primary/5 px-4 py-2 rounded-xl border border-primary/10 ml-2"
+                  >
+                    <span className="text-[10px] font-bold text-primary uppercase whitespace-nowrap">Distance: {radius}km</span>
+                    <input 
+                      type="range" 
+                      min="1" 
+                      max="100" 
+                      step="1"
+                      value={radius}
+                      onChange={(e) => setRadius(parseInt(e.target.value))}
+                      className="w-24 sm:w-32 h-1.5 bg-primary/20 rounded-lg appearance-none cursor-pointer accent-primary"
+                    />
+                  </motion.div>
+                )}
+
+                <div className="w-px h-6 bg-border/50 mx-1 hidden sm:block"></div>
                 {categories.map(cat => (
                   <button 
                     key={cat}
-                    onClick={() => setFilter(cat)}
-                    className={`px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${filter === cat ? 'bg-secondary text-secondary-foreground' : 'bg-muted/30 text-muted-foreground hover:bg-muted/50'}`}
+                    disabled={isNearbyFilterActive && cat !== 'All'}
+                    onClick={() => {
+                        setFilter(cat);
+                        // If we choose a category, we might want to stay in nearby mode?
+                        // For now let's keep them separate for simplicity or combined.
+                        // Let's allow combining: the backend already returns only 'Available' products.
+                        // Frontend already filters by 'filter' state.
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${filter === cat ? 'bg-secondary text-secondary-foreground' : 'bg-muted/30 text-muted-foreground hover:bg-muted/50'} ${isNearbyFilterActive && cat !== 'All' ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     {cat}
                   </button>
@@ -446,14 +537,28 @@ const Marketplace = () => {
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Image URL (Optional)</label>
-                    <input 
-                      type="text" 
-                      value={formData.image}
-                      onChange={(e) => setFormData({...formData, image: e.target.value})}
-                      className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                      placeholder="https://example.com/image.jpg"
-                    />
+                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Product Image</label>
+                    <div className="relative group/file">
+                      <input 
+                        type="file" 
+                        accept="image/*"
+                        required
+                        onChange={(e) => setFormData({...formData, image: e.target.files?.[0] || null})}
+                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Listing Location</label>
+                    <div className="flex items-center gap-2 bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm text-muted-foreground">
+                      <MapPin className="w-4 h-4 text-primary" />
+                      {userLocation ? (
+                        <span>{userLocation.lat.toFixed(4)}, {userLocation.lng.toFixed(4)} (Current Location)</span>
+                      ) : (
+                        <span>Detecting location...</span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="mt-4 flex gap-4">
