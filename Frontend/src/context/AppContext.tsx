@@ -52,6 +52,8 @@ type AppContextType = {
   error: string;
   environment: environmentData | null;
   setEnvironment: (data: environmentData) => void;
+  fetchProfile: () => Promise<void>;
+  updateProfile: (profileData: { name?: string; email?: string }) => Promise<void>;
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -195,7 +197,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     } finally { setLoading(false); }
   };
 
-  // ✅ Fetch nearby hospitals by user location
+  // Fetch nearby hospitals by user location
   const fetchNearbyHospitals = async (lat: number, lon: number, radius = 10000): Promise<Hospital[]> => {
     setLoading(true); setError("");
     try {
@@ -210,6 +212,35 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to fetch nearby hospitals');
       return [];
+    } finally { setLoading(false); }
+  };
+
+  // Fetch user profile
+  const fetchProfile = async () => {
+    setLoading(true); setError("");
+    try {
+      const res = await axios.get(`${API_URL}/api/users/profile`, { withCredentials: true });
+      if (res.data.status === 'success') {
+        setUser(res.data.data.user);
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Failed to fetch profile');
+    } finally { setLoading(false); }
+  };
+
+  // Update user profile
+  const updateProfile = async (profileData: { name?: string; email?: string }) => {
+    setLoading(true); setError("");
+    try {
+      const res = await axios.put(`${API_URL}/api/users/profile`, profileData, { withCredentials: true });
+      if (res.data.status === 'success') {
+        setUser(res.data.data.user);
+        toast.success('Profile updated successfully!');
+      }
+    } catch (err: any) {
+      const msg = err.response?.data?.message || 'Failed to update profile';
+      setError(msg);
+      toast.error(msg);
     } finally { setLoading(false); }
   };
 
@@ -233,7 +264,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       user, setUser,
       dustbins, setDustbins, addDustbin, fetchAllDustbins, fetchNearbyDustbins,
       hospitals, fetchAllHospitals, fetchNearbyHospitals,environment, setEnvironment,
-      location, loading, error,
+      location, loading, error, fetchProfile, updateProfile,
     }}>
       {children}
     </AppContext.Provider>

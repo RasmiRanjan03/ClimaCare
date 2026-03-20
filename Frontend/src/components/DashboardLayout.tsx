@@ -15,9 +15,11 @@ import {
   Trash2,
   ShoppingBag,
   Truck,
+  LogOut,
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useAppContext } from "@/context/AppContext";
 
 const navItems = [
   { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
@@ -36,6 +38,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { user, logout } = useAppContext();
 
   const SidebarContent = () => (
     <nav className="flex flex-col gap-1 mt-4">
@@ -60,6 +63,27 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </Link>
         );
       })}
+      
+      {/* Logout button */}
+      {!collapsed && (
+        <div className="mt-auto pt-4 border-t border-border">
+          <button
+            onClick={() => {
+              logout();
+              setMobileOpen(false);
+            }}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 group text-red-600 hover:text-red-700 hover:bg-red-50/50"
+          >
+            <LogOut className="w-5 h-5 shrink-0" />
+            <span className="text-sm font-medium">Logout</span>
+          </button>
+          {user && (
+            <div className="px-4 py-2 text-xs text-muted-foreground">
+              {user.name}
+            </div>
+          )}
+        </div>
+      )}
     </nav>
   );
 

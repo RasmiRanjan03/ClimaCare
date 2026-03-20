@@ -124,7 +124,7 @@ const MapClickHandler = ({
 };
 
 const DustbinLocator = () => {
-  const { dustbins, addDustbin, fetchNearbyDustbins, loading, error } = useAppContext();
+  const { dustbins, addDustbin, fetchNearbyDustbins, loading, error, token } = useAppContext();
   const [selected, setSelected] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
@@ -146,7 +146,7 @@ const DustbinLocator = () => {
   useEffect(() => {
     getCurrentPosition()
       .then(setUserLocation)
-      .catch(() => setUserLocation({ lat: 20.132025, lng: 85.596907 }));
+      .catch(() => setUserLocation({ lat: 20.317, lng: 85.731 }));
   }, []);
 
   const handleAddDustbinClick = () => {
@@ -200,13 +200,12 @@ const DustbinLocator = () => {
     setEditError("");
     
     try {
-      const token = localStorage.getItem('token');
       const response = await fetch(`${import.meta.env.VITE_API_URL}/api/dustbins/${editingDustbin._id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
         },
+        credentials: 'include',
         body: JSON.stringify(editForm)
       });
       
@@ -245,12 +244,9 @@ const DustbinLocator = () => {
     }
 
     try {
-      const token = localStorage.getItem('token');
       const response = await fetch(`${import.meta.env.VITE_API_URL}/api/dustbins/${dustbin._id}`, {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        credentials: 'include'
       });
       
       const data = await response.json();
@@ -392,20 +388,28 @@ const DustbinLocator = () => {
                       <div>{new Date(d.createdAt).toLocaleString()}</div>
                     </div>
                     <div className="mt-3 flex gap-2">
-                      <button
-                        className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
-                        onClick={() => handleEditDustbin(d)}
-                      >
-                        <Edit2 className="w-3 h-3 inline mr-1" />
-                        Edit
-                      </button>
-                      <button
-                        className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700"
-                        onClick={() => handleDeleteDustbin(d)}
-                      >
-                        <Trash2 className="w-3 h-3 inline mr-1" />
-                        Delete
-                      </button>
+                      {token ? (
+                        <>
+                          <button
+                            className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                            onClick={() => handleEditDustbin(d)}
+                          >
+                            <Edit2 className="w-3 h-3 inline mr-1" />
+                            Edit
+                          </button>
+                          <button
+                            className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700"
+                            onClick={() => handleDeleteDustbin(d)}
+                          >
+                            <Trash2 className="w-3 h-3 inline mr-1" />
+                            Delete
+                          </button>
+                        </>
+                      ) : (
+                        <div className="px-3 py-1 bg-gray-400 text-white rounded text-sm">
+                          Please login to edit/delete
+                        </div>
+                      )}
                       <button
                         className="px-3 py-1 bg-primary text-primary-foreground rounded text-sm"
                         onClick={() =>
