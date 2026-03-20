@@ -1,4 +1,4 @@
-import { User, Mail, MapPin, Calendar, Edit3, LogOut } from "lucide-react";
+import { User, Mail, MapPin, Calendar, Edit3, LogOut, Phone } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import GlassCard from "@/components/GlassCard";
 import { useAppContext } from "@/context/AppContext";
@@ -10,14 +10,16 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({
     name: user?.name || "",
-    email: user?.email || ""
+    email: user?.email || "",
+    mobile: user?.mobile || ""
   });
 
   useEffect(() => {
     setProfileData(user);
     setEditForm({
       name: user?.name || "",
-      email: user?.email || ""
+      email: user?.email || "",
+      mobile: user?.mobile || ""
     });
   }, [user]);
 
@@ -54,7 +56,8 @@ const Profile = () => {
     setIsEditing(false);
     setEditForm({
       name: profileData?.name || "",
-      email: profileData?.email || ""
+      email: profileData?.email || "",
+      mobile: profileData?.mobile || ""
     });
   };
 
@@ -160,6 +163,24 @@ const Profile = () => {
                   />
                 ) : (
                   <span className="text-sm text-foreground">{profileData.email}</span>
+                )}
+              </div>
+            </div>
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">Mobile Number</label>
+              <div className="flex items-center gap-3 bg-muted/30 border border-border rounded-lg px-4 py-3">
+                <Phone className="w-4 h-4 text-muted-foreground" />
+                {isEditing ? (
+                  <input
+                    type="tel"
+                    value={editForm.mobile}
+                    onChange={(e) => setEditForm({...editForm, mobile: e.target.value})}
+                    placeholder="Enter 10-digit mobile number"
+                    className="flex-1 bg-transparent outline-none text-sm text-foreground"
+                    maxLength={10}
+                  />
+                ) : (
+                  <span className="text-sm text-foreground">{profileData.mobile || 'Not added'}</span>
                 )}
               </div>
             </div>

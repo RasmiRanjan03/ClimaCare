@@ -9,9 +9,9 @@ const signToken = (id) => {
 // controller/auth.controller.js
 export const signup = async (req, res) => { // REMOVED 'next'
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password , mobile } = req.body;
 
-    if (!name || !email || !password) {
+    if (!name || !email || !password || !mobile) {
       return res.status(400).json({ status: 'fail', message: 'All fields are required' });
     }
 
@@ -21,7 +21,7 @@ export const signup = async (req, res) => { // REMOVED 'next'
     }
 
     // This line triggers the 'pre-save' hook in the model
-    const newUser = await User.create({ name, email, password });
+    const newUser = await User.create({ name, email, password,mobile });
     
     const token = signToken(newUser._id);
     const userResponse = newUser.toObject();
