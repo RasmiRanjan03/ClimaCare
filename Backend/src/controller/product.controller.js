@@ -34,7 +34,7 @@ export const createProduct = async (req, res) => {
 
 export const getProducts = async (req, res) => {
   try {
-    const products = await Product.find({ status: 'Available' }).populate('seller', 'name email');
+    const products = await Product.find({ status: 'Available' }).populate('seller', 'name email mobile');
     
     res.status(200).json({
       status: 'success',
@@ -108,15 +108,25 @@ export const buyProduct = async (req, res) => {
       });
     }
 
-    product.status = 'Sold';
-    product.buyer = req.user._id;
-    await product.save();
+    // Update only the status and buyer fields, preserving lat and lng
+    const updatedProduct = await Product.findByIdAndUpdate(
+      req.params.id,
+      { 
+        status: 'Sold',
+        buyer: req.user._id
+      },
+      { 
+        new: true, 
+        runValidators: false // Skip validation for this update since we're not changing required fields
+      }
+    ).populate('seller', 'name email mobile');
 
     res.status(200).json({
       status: 'success',
-      data: product
+      data: updatedProduct
     });
   } catch (error) {
+    console.error('Buy Product Error:', error);
     res.status(400).json({
       status: 'error',
       message: error.message
@@ -170,12 +180,56 @@ export const getNearbyProducts = async (req, res) => {
       status: 'Available',
       lat: { $gte: userLat - range, $lte: userLat + range },
       lng: { $gte: userLng - range, $lte: userLng + range }
-    }).populate('seller', 'name email');
+    }).populate('seller', 'name email mobile');
 
     res.status(200).json({
       status: 'success',
       results: products.length,
       data: products
+    });
+  } catch (error) {
+    res.status(400).json({
+      status: 'error',
+      message: error.message
+    });
+  }
+};
+
+export const getSellerContact = async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id).populate('seller', 'name email mobile');
+
+    if (!product) {
+      return res.status(404).json({
+        status: 'error',
+        message: 'Product not found'
+      });
+    }
+
+    if (product.status === 'Sold') {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Product is already sold'
+      });
+    }
+
+    if (product.seller._id.toString() === req.user._id.toString()) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'You cannot view your own contact details'
+      });
+    }
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        seller: product.seller,
+        product: {
+          name: product.name,
+          price: product.price,
+          description: product.description
+        }
+      }
     });
   } catch (error) {
     res.status(400).json({

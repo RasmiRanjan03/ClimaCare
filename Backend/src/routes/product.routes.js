@@ -6,7 +6,8 @@ import {
   getMyPurchases, 
   buyProduct, 
   deleteProduct,
-  getNearbyProducts 
+  getNearbyProducts,
+  getSellerContact 
 } from '../controller/product.controller.js';
 import { protect } from '../middlerware/auth.middleware.js';
 
@@ -39,5 +40,6 @@ router.get('/my-purchases', getMyPurchases);
 router.post('/nearby', getNearbyProducts);
 router.patch('/:id/buy', buyProduct);
 router.delete('/:id', deleteProduct);
+router.get('/:id/contact', getSellerContact);
 
 export default router;

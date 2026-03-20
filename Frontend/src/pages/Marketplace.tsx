@@ -14,7 +14,9 @@ import {
   History,
   TrendingUp,
   Store,
-  MapPin
+  MapPin,
+  Phone,
+  Mail
 } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import GlassCard from "@/components/GlassCard";
@@ -37,6 +39,10 @@ const Marketplace = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isNearbyFilterActive, setIsNearbyFilterActive] = useState(false);
   const [radius, setRadius] = useState(10); // Default 10km
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [sellerContact, setSellerContact] = useState<any>(null);
+  const [loadingContact, setLoadingContact] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -155,9 +161,39 @@ const Marketplace = () => {
   };
 
   const handleBuyProduct = async (productId: string) => {
+    if (!token) {
+      alert('Please login to view seller contact details');
+      return;
+    }
+
     try {
-      const { data } = await axios.patch(`${API_URL}/api/products/${productId}/buy`);
+      setLoadingContact(true);
+      const { data } = await axios.get(`${API_URL}/api/products/${productId}/contact`, {
+        withCredentials: true
+      });
+      
       if (data.status === 'success') {
+        setSelectedProduct(products.find(p => p._id === productId));
+        setSellerContact(data.data.seller);
+        setShowContactModal(true);
+      }
+    } catch (err: any) {
+      console.error("Error fetching seller contact:", err);
+      alert(err.response?.data?.message || "Failed to fetch seller contact details");
+    } finally {
+      setLoadingContact(false);
+    }
+  };
+
+  const handleConfirmPurchase = async () => {
+    if (!selectedProduct) return;
+
+    try {
+      const { data } = await axios.patch(`${API_URL}/api/products/${selectedProduct._id}/buy`);
+      if (data.status === 'success') {
+        setShowContactModal(false);
+        setSelectedProduct(null);
+        setSellerContact(null);
         fetchProducts();
         fetchMyActivity();
       }
@@ -355,9 +391,10 @@ const Marketplace = () => {
                         </div>
                         <button 
                           onClick={() => handleBuyProduct(product._id)}
-                          className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-bold hover:opacity-90 transition-opacity"
+                          disabled={loadingContact}
+                          className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
                         >
-                          Buy
+                          {loadingContact ? 'Loading...' : 'View Contact'}
                         </button>
                       </div>
                     </div>
@@ -585,6 +622,125 @@ const Marketplace = () => {
                     </button>
                   </div>
                 </form>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* Seller Contact Modal */}
+        <AnimatePresence>
+          {showContactModal && sellerContact && (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setShowContactModal(false)}
+                className="absolute inset-0 bg-background/80 backdrop-blur-md"
+              />
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                className="relative w-full max-w-md bg-card border border-border rounded-3xl overflow-hidden shadow-2xl"
+              >
+                <div className="p-6 border-b border-border/50 flex items-center justify-between bg-primary/5">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/20 rounded-xl text-primary">
+                      <Phone className="w-5 h-5" />
+                    </div>
+                    <h2 className="text-xl font-bold">Seller Contact Details</h2>
+                  </div>
+                  <button onClick={() => setShowContactModal(false)} className="p-2 hover:bg-muted rounded-full transition-colors">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="p-6 flex flex-col gap-6">
+                  {selectedProduct && (
+                    <div className="bg-muted/30 rounded-xl p-4">
+                      <h3 className="font-bold text-sm text-muted-foreground mb-2">Product Details</h3>
+                      <div className="space-y-1">
+                        <div className="font-semibold">{selectedProduct.name}</div>
+                        <div className="text-lg font-bold text-primary">₹{selectedProduct.price}</div>
+                        <div className="text-sm text-muted-foreground">{selectedProduct.description}</div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-4">
+                    <h3 className="font-bold text-sm text-muted-foreground">Contact Information</h3>
+                    
+                    <div className="flex items-center gap-3 bg-muted/30 rounded-xl p-4">
+                      <div className="p-2 bg-primary/10 rounded-lg text-primary">
+                        <Store className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="font-semibold">{sellerContact.name}</div>
+                        <div className="text-sm text-muted-foreground">Seller</div>
+                      </div>
+                    </div>
+
+                    {sellerContact.mobile && (
+                      <div className="flex items-center gap-3 bg-muted/30 rounded-xl p-4">
+                        <div className="p-2 bg-green-500/10 rounded-lg text-green-500">
+                          <Phone className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="font-semibold">{sellerContact.mobile}</div>
+                          <div className="text-sm text-muted-foreground">Mobile Number</div>
+                        </div>
+                        <button
+                          onClick={() => navigator.clipboard.writeText(sellerContact.mobile)}
+                          className="ml-auto px-3 py-1 bg-green-500/10 text-green-500 rounded-lg text-xs font-medium hover:bg-green-500/20 transition-colors"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-3 bg-muted/30 rounded-xl p-4">
+                      <div className="p-2 bg-blue-500/10 rounded-lg text-blue-500">
+                        <Mail className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="font-semibold">{sellerContact.email}</div>
+                        <div className="text-sm text-muted-foreground">Email Address</div>
+                      </div>
+                      <button
+                        onClick={() => navigator.clipboard.writeText(sellerContact.email)}
+                        className="ml-auto px-3 py-1 bg-blue-500/10 text-blue-500 rounded-lg text-xs font-medium hover:bg-blue-500/20 transition-colors"
+                      >
+                        Copy
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                      <div className="text-sm text-yellow-800">
+                        <div className="font-semibold mb-1">Contact the seller directly</div>
+                        <div>Use the contact details above to reach out to the seller about this product.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-4">
+                    <button 
+                      onClick={() => setShowContactModal(false)}
+                      className="flex-1 py-4 px-6 rounded-2xl font-bold bg-muted/50 text-foreground hover:bg-muted transition-colors"
+                    >
+                      Close
+                    </button>
+                    <button 
+                      onClick={handleConfirmPurchase}
+                      className="flex-1 py-4 px-6 rounded-2xl font-bold bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity"
+                    >
+                      Mark as Purchased
+                    </button>
+                  </div>
+                </div>
               </motion.div>
             </div>
           )}
