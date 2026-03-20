@@ -4,7 +4,7 @@ import { getCurrentPosition } from "@/lib/geolocation";
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Plus, X, Trash2, Navigation, Info } from "lucide-react";
+import { MapPin, Plus, Navigation, X, Info, Edit2, Save, AlertCircle, Trash2 } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import GlassCard from "@/components/GlassCard";
 
@@ -13,6 +13,61 @@ L.Icon.Default.mergeOptions({
   iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+});
+
+// Color-coded dustbin icons
+const emptyDustbinSvg = encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+    <rect x="5" y="10" width="30" height="25" fill="#22c55e" stroke="#16a34a" stroke-width="2" rx="3"/>
+    <rect x="8" y="5" width="6" height="8" fill="#22c55e" stroke="#16a34a" stroke-width="1" rx="1"/>
+    <rect x="26" y="5" width="6" height="8" fill="#22c55e" stroke="#16a34a" stroke-width="1" rx="1"/>
+    <text x="20" y="25" text-anchor="middle" fill="white" font-size="8" font-weight="bold">E</text>
+  </svg>
+`);
+
+const midDustbinSvg = encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+    <rect x="5" y="10" width="30" height="25" fill="#f59e0b" stroke="#d97706" stroke-width="2" rx="3"/>
+    <rect x="8" y="5" width="6" height="8" fill="#f59e0b" stroke="#d97706" stroke-width="1" rx="1"/>
+    <rect x="26" y="5" width="6" height="8" fill="#f59e0b" stroke="#d97706" stroke-width="1" rx="1"/>
+    <text x="20" y="25" text-anchor="middle" fill="white" font-size="8" font-weight="bold">M</text>
+  </svg>
+`);
+
+const fullDustbinSvg = encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+    <rect x="5" y="10" width="30" height="25" fill="#dc2626" stroke="#b91c1c" stroke-width="2" rx="3"/>
+    <rect x="8" y="5" width="6" height="8" fill="#dc2626" stroke="#b91c1c" stroke-width="1" rx="1"/>
+    <rect x="26" y="5" width="6" height="8" fill="#dc2626" stroke="#b91c1c" stroke-width="1" rx="1"/>
+    <text x="20" y="25" text-anchor="middle" fill="white" font-size="8" font-weight="bold">F</text>
+  </svg>
+`);
+
+const emptyDustbinIcon = new L.Icon({
+  iconUrl: `data:image/svg+xml,${emptyDustbinSvg}`,
+  iconSize: [40, 40],
+  iconAnchor: [20, 40],
+  popupAnchor: [0, -40],
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  shadowSize: [41, 41],
+});
+
+const midDustbinIcon = new L.Icon({
+  iconUrl: `data:image/svg+xml,${midDustbinSvg}`,
+  iconSize: [40, 40],
+  iconAnchor: [20, 40],
+  popupAnchor: [0, -40],
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  shadowSize: [41, 41],
+});
+
+const fullDustbinIcon = new L.Icon({
+  iconUrl: `data:image/svg+xml,${fullDustbinSvg}`,
+  iconSize: [40, 40],
+  iconAnchor: [20, 40],
+  popupAnchor: [0, -40],
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  shadowSize: [41, 41],
 });
 
 const dustbinIcon = new L.Icon({
@@ -69,14 +124,20 @@ const MapClickHandler = ({
 };
 
 const DustbinLocator = () => {
-  const { dustbins, addDustbin, fetchNearbyDustbins, loading, error } = useAppContext();
+  const { dustbins, addDustbin, fetchNearbyDustbins, loading, error, token } = useAppContext();
   const [selected, setSelected] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const [addForm, setAddForm] = useState({ name: "", image: null });
+  const [addForm, setAddForm] = useState({ name: "", image: null, status: "empty" });
   const [addLoading, setAddLoading] = useState(false);
   const [nearest, setNearest] = useState<any[]>([]);
+
+  // New states for editing
+  const [editingDustbin, setEditingDustbin] = useState<any>(null);
+  const [editForm, setEditForm] = useState({ name: "", status: "" });
+  const [editLoading, setEditLoading] = useState(false);
+  const [editError, setEditError] = useState("");
 
   // New states for map-click location picking
   const [pickingLocation, setPickingLocation] = useState(false);
@@ -85,7 +146,7 @@ const DustbinLocator = () => {
   useEffect(() => {
     getCurrentPosition()
       .then(setUserLocation)
-      .catch(() => setUserLocation({ lat: 20.132025, lng: 85.596907 }));
+      .catch(() => setUserLocation({ lat: 20.317, lng: 85.731 }));
   }, []);
 
   const handleAddDustbinClick = () => {
@@ -110,11 +171,12 @@ const DustbinLocator = () => {
     formData.append("lat", String(location.lat));
     formData.append("lng", String(location.lng));
     formData.append("image", addForm.image);
+    formData.append("status", addForm.status);
     formData.append("reportedBy", "Anonymous");
     await addDustbin(formData);
     setShowAddForm(false);
     setPickedLocation(null);
-    setAddForm({ name: "", image: null });
+    setAddForm({ name: "", image: null, status: "empty" });
     setAddLoading(false);
   };
 
@@ -122,6 +184,100 @@ const DustbinLocator = () => {
     if (!userLocation) return;
     const bins = await fetchNearbyDustbins(userLocation.lat, userLocation.lng);
     setNearest(bins);
+  };
+
+  const handleEditDustbin = (dustbin: any) => {
+    setEditingDustbin(dustbin);
+    setEditForm({ name: dustbin.name, status: dustbin.status });
+    setEditError("");
+  };
+
+  const handleUpdateDustbin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDustbin) return;
+    
+    setEditLoading(true);
+    setEditError("");
+    
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/dustbins/${editingDustbin._id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify(editForm)
+      });
+      
+      const data = await response.json();
+      
+      if (data.status === 'success') {
+        // Update the dustbin in the local state
+        const updatedDustbins = dustbins.map((d: any) => 
+          d._id === editingDustbin._id ? data.data : d
+        );
+        // Update context if available
+        if (window.location.pathname === '/dustbin') {
+          window.location.reload();
+        }
+        setEditingDustbin(null);
+        setEditForm({ name: "", status: "" });
+      } else {
+        setEditError(data.message || 'Failed to update dustbin');
+      }
+    } catch (err) {
+      setEditError('Failed to update dustbin. Please try again.');
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingDustbin(null);
+    setEditForm({ name: "", status: "" });
+    setEditError("");
+  };
+
+  const handleDeleteDustbin = async (dustbin: any) => {
+    if (!window.confirm(`Are you sure you want to delete "${dustbin.name}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/dustbins/${dustbin._id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+      
+      const data = await response.json();
+      
+      if (data.status === 'success') {
+        // Remove the dustbin from the local state
+        const updatedDustbins = dustbins.filter((d: any) => d._id !== dustbin._id);
+        // Update context if available
+        if (window.location.pathname === '/dustbin') {
+          window.location.reload();
+        }
+      } else {
+        alert(data.message || 'Failed to delete dustbin');
+      }
+    } catch (err) {
+      alert('Failed to delete dustbin. Please try again.');
+    }
+  };
+
+  // Function to get dustbin icon based on status
+  const getDustbinIcon = (status: string) => {
+    switch (status) {
+      case 'full':
+        return fullDustbinIcon;
+      case 'mid':
+        return midDustbinIcon;
+      case 'empty':
+        return emptyDustbinIcon;
+      default:
+        return dustbinIcon;
+    }
   };
 
   return (
@@ -212,29 +368,61 @@ const DustbinLocator = () => {
               <Marker
                 key={d._id}
                 position={[d.lat, d.lng]}
-                icon={dustbinIcon}
+                icon={getDustbinIcon(d.status)}
                 eventHandlers={{ click: () => setSelected(d._id) }}
               >
                 <Popup>
-                  <b>{d.name}</b>
-                  <br />
-                  <img src={d.imageUrl} alt={d.name} className="w-32 h-20 object-cover rounded mb-2" />
-                  <br />
-                  Reported by: {d.reportedBy}
-                  <br />
-                  {new Date(d.createdAt).toLocaleString()}
-                  <br />
-                  <button
-                    className="mt-2 px-3 py-1 bg-primary text-primary-foreground rounded text-sm"
-                    onClick={() =>
-                      window.open(
-                        `https://www.google.com/maps/dir/?api=1&origin=${userLocation?.lat},${userLocation?.lng}&destination=${d.lat},${d.lng}`,
-                        "_blank"
-                      )
-                    }
-                  >
-                    Get Direction
-                  </button>
+                  <div className="p-2">
+                    <div className="font-bold text-lg mb-2">{d.name}</div>
+                    <img src={d.imageUrl} alt={d.name} className="w-32 h-20 object-cover rounded mb-2" />
+                    <div className="text-sm space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium">Status:</span>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${
+                          d.status === 'full' ? 'bg-red-100 text-red-700' : 
+                          d.status === 'mid' ? 'bg-yellow-100 text-yellow-700' : 
+                          'bg-green-100 text-green-700'
+                        }`}>{d.status}</span>
+                      </div>
+                      <div>Reported by: {d.reportedBy}</div>
+                      <div>{new Date(d.createdAt).toLocaleString()}</div>
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      {token ? (
+                        <>
+                          <button
+                            className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                            onClick={() => handleEditDustbin(d)}
+                          >
+                            <Edit2 className="w-3 h-3 inline mr-1" />
+                            Edit
+                          </button>
+                          <button
+                            className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700"
+                            onClick={() => handleDeleteDustbin(d)}
+                          >
+                            <Trash2 className="w-3 h-3 inline mr-1" />
+                            Delete
+                          </button>
+                        </>
+                      ) : (
+                        <div className="px-3 py-1 bg-gray-400 text-white rounded text-sm">
+                          Please login to edit/delete
+                        </div>
+                      )}
+                      <button
+                        className="px-3 py-1 bg-primary text-primary-foreground rounded text-sm"
+                        onClick={() =>
+                          window.open(
+                            `https://www.google.com/maps/dir/?api=1&origin=${userLocation?.lat},${userLocation?.lng}&destination=${d.lat},${d.lng}`,
+                            "_blank"
+                          )
+                        }
+                      >
+                        Get Direction
+                      </button>
+                    </div>
+                  </div>
                 </Popup>
               </Marker>
             ))}
@@ -383,6 +571,18 @@ const DustbinLocator = () => {
                     />
                   </div>
                   <div>
+                    <label className="text-sm text-muted-foreground mb-1 block">Status</label>
+                    <select
+                      className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                      value={addForm.status}
+                      onChange={e => setAddForm(f => ({ ...f, status: e.target.value }))}
+                    >
+                      <option value="empty">Empty</option>
+                      <option value="mid">Mid Level</option>
+                      <option value="full">Full</option>
+                    </select>
+                  </div>
+                  <div>
                     <label className="text-sm text-muted-foreground mb-1 block">Selected Location</label>
                     <div className="flex items-center gap-2 bg-muted/50 border border-border rounded-lg px-3 py-2.5">
                       <MapPin className="w-4 h-4 text-green-500" />
@@ -411,6 +611,81 @@ const DustbinLocator = () => {
                   >
                     {addLoading ? "Submitting..." : "Submit Report"}
                   </button>
+                </form>
+              </GlassCard>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Edit Dustbin Modal */}
+      <AnimatePresence>
+        {editingDustbin && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setEditingDustbin(null)}
+              className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md"
+            >
+              <GlassCard hover={false} className="glass-strong">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-lg font-semibold text-foreground">Edit Dustbin</h3>
+                  <button onClick={handleCancelEdit} className="text-muted-foreground hover:text-foreground">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <form className="space-y-4" onSubmit={handleUpdateDustbin}>
+                  <div>
+                    <label className="text-sm text-muted-foreground mb-1 block">Name</label>
+                    <input
+                      className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                      value={editForm.name}
+                      onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm text-muted-foreground mb-1 block">Status</label>
+                    <select
+                      className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                      value={editForm.status}
+                      onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}
+                    >
+                      <option value="empty">Empty</option>
+                      <option value="mid">Mid Level</option>
+                      <option value="full">Full</option>
+                    </select>
+                  </div>
+                  {editError && (
+                    <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+                      <AlertCircle className="w-4 h-4 text-red-600" />
+                      <span className="text-sm text-red-700">{editError}</span>
+                    </div>
+                  )}
+                  <div className="flex gap-3">
+                    <button
+                      type="submit"
+                      className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+                      disabled={editLoading}
+                    >
+                      {editLoading ? "Updating..." : "Update"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCancelEdit}
+                      className="flex-1 py-3 rounded-xl bg-secondary text-secondary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </form>
               </GlassCard>
             </motion.div>

@@ -6,6 +6,10 @@ import WasteClassification from "./pages/WasteClassification";
 import Environment from "./pages/Environment";
 import CarbonFootprint from "./pages/CarbonFootprint";
 import DustbinLocator from "./pages/DustbinLocator";
+
+import CollectGarbage from "./pages/CollectGarbage";
+import Prescription from "./pages/Prescription";
+
 import HospitalLocator from "./pages/HospitalLocator"
 import Profile from "./pages/Profile";
 import Marketplace from "./pages/Marketplace";
@@ -30,6 +34,10 @@ const App = () => {
       <Route path="/hospital" element={token?<HospitalLocator />:<Navigate to="/signin" />} />
       <Route path="/carbon" element={token ? <CarbonFootprint /> : <Navigate to="/signin" />} />
       <Route path="/dustbin" element={token ? <DustbinLocator /> : <Navigate to="/signin" />} />
+
+      <Route path="/collect" element={token ? <CollectGarbage /> : <Navigate to="/signin" />} />
+      <Route path="/prescription" element={token ? <Prescription /> : <Navigate to="/signin" />} />
+
       <Route path="/profile" element={token ? <Profile /> : <Navigate to="/signin" />} />
       <Route path="/marketplace" element={token ? <Marketplace /> : <Navigate to="/signin" />} />
 
