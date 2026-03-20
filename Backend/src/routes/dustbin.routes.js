@@ -2,7 +2,7 @@ import express from 'express';
 import multer from 'multer';
 
 import { CloudinaryStorage } from 'multer-storage-cloudinary';
-import cloudinary from 'cloudinary';
+import { v2 as cloudinary } from 'cloudinary';
 import { protect } from '../middlerware/auth.middleware.js';
 
 import { 

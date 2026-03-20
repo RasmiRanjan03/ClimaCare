@@ -12,13 +12,13 @@ import { protect } from '../middlerware/auth.middleware.js';
 
 import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
-import CloudinaryStorage from 'multer-storage-cloudinary';
+import { CloudinaryStorage } from 'multer-storage-cloudinary';
 
 const router = express.Router();
 
 // Cloudinary Storage Configuration
 const storage = new CloudinaryStorage({
-  cloudinary: { v2: cloudinary },
+  cloudinary,
   params: {
     folder: 'products',
     allowed_formats: ['jpg', 'png', 'jpeg'],

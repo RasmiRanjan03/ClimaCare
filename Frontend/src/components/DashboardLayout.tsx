@@ -28,7 +28,6 @@ const navItems = [
   { title: "Carbon Impact", path: "/carbon", icon: Footprints },
   { title: "Dustbin Locator", path: "/dustbin", icon: MapPin },
   { title: "Collect Garbage", path: "/collect", icon: Truck },
-  { title: "Prescription", path: "/prescription", icon: Pill },
 
   { title: "Marketplace", path: "/marketplace", icon: ShoppingBag },
   { title: "Profile", path: "/profile", icon: User },
