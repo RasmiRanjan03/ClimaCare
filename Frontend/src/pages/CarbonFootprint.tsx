@@ -112,7 +112,7 @@ const CarbonFootprint = () => {
                 className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all"
               >
                 <Activity className="w-4 h-4 group-hover:rotate-12 transition-transform" />
-                {showDetails ? "Close Terminal" : "Initialize Audit"}
+                {showDetails ? "Close " : "Calculate"}
               </motion.button>
             </motion.div>
           </div>
@@ -263,7 +263,7 @@ const CarbonFootprint = () => {
             <GlassCard className="p-8 border-primary/20 glass-strong" hover={false} glowColor="primary">
               <div className="flex items-center justify-between mb-8 border-b border-border/30 pb-6">
                  <div>
-                    <h3 className="text-xl font-black text-foreground uppercase tracking-tight">Audit Parameters</h3>
+                    <h3 className="text-xl font-black text-foreground uppercase tracking-tight"> Give Details</h3>
                     <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1 opacity-50">Provide operational metrics for precise impact calculation</p>
                  </div>
                  <button onClick={() => setShowDetails(false)} className="p-2 hover:bg-muted/50 rounded-full transition-colors">
@@ -312,7 +312,7 @@ const CarbonFootprint = () => {
                   {loading ? (
                     <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground" />
                   ) : <TrendingDown className="w-4 h-4" />}
-                  {loading ? "Processing Algorithms..." : "Execute Audit"}
+                  {loading ? "Processing Algorithms..." : "Calculate Footprint"}
                 </motion.button>
               </div>
             </GlassCard>
