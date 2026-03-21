@@ -269,7 +269,7 @@ const CollectGarbage = () => {
 
   return (
     <DashboardLayout>
-      <div className="min-h-screen relative overflow-hidden bg-background">
+      <div className="min-h-screen relative overflow-hidden">
         <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto space-y-10">
           {/* Header Section */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -281,7 +281,7 @@ const CollectGarbage = () => {
                 <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Logistics Protocol</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight uppercase">
-                Garbage <span className="text-primary">Collection</span>
+                Garbage <span className="text-gradient-secondary">Collection</span>
               </h1>
               <div className="flex flex-wrap gap-4 mt-2">
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
@@ -302,7 +302,7 @@ const CollectGarbage = () => {
                 whileTap={{ scale: 0.98 }}
                 onClick={getOptimizedRoute}
                 disabled={loading || !userLocation || allDustbins.length === 0}
-                className="px-6 py-4 bg-primary text-primary-foreground rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all flex items-center gap-3 disabled:opacity-50"
+                className="px-6 py-4 bg-primary text-primary-foreground rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/30 hover:shadow-primary/50 glow-primary transition-all flex items-center gap-3 disabled:opacity-50"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Route className="w-4 h-4" />}
                 {loading ? "Calculating..." : "Compute Best Route"}
@@ -333,7 +333,7 @@ const CollectGarbage = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-8">
-              <GlassCard className="h-[700px] p-2 overflow-hidden border-white/10" glowColor="primary">
+              <GlassCard className="h-[700px] p-2 overflow-hidden border-primary/20 gradient-border" glowColor="primary">
                 <div className="h-full rounded-[2.5rem] overflow-hidden relative border border-white/5">
                   {mapCenter && (
                     <MapContainer {...{ center: mapCenter, zoom: 14, scrollWheelZoom: true, className: "h-full w-full" } as any}>
@@ -416,7 +416,7 @@ const CollectGarbage = () => {
             </div>
 
             <div className="lg:col-span-4 space-y-8">
-              <GlassCard className="p-8 border-white/10" glowColor="secondary">
+              <GlassCard className="p-8 border-secondary/20 gradient-border" glowColor="secondary">
                 <h2 className="text-sm font-black uppercase tracking-[0.3em] flex items-center gap-3 mb-8">
                   <Leaf className="w-5 h-5 text-secondary" />
                   Route Impact
@@ -469,7 +469,7 @@ const CollectGarbage = () => {
                 )}
               </GlassCard>
 
-              <GlassCard className="p-8 border-white/10" glowColor="primary">
+              <GlassCard className="p-8 border-primary/20 gradient-border" glowColor="primary">
                 <h2 className="text-sm font-black uppercase tracking-[0.3em] flex items-center gap-3 mb-8">
                    <LayoutGrid className="w-5 h-5 text-primary" />
                    Conditon of Dustbins
@@ -480,7 +480,7 @@ const CollectGarbage = () => {
                     { label: "Mid", count: allDustbins.filter(b => b.status === 'mid').length, color: "text-warning", bg: "bg-warning/10" },
                     { label: "Empty", count: allDustbins.filter(b => b.status === 'empty').length, color: "text-primary", bg: "bg-primary/10" }
                   ].map((stat, i) => (
-                    <div key={i} className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5 group hover:bg-white/10 transition-colors">
+                    <div key={i} className="flex items-center justify-between p-4 bg-transparent rounded-2xl border border-white/5 group hover:bg-white/5 transition-colors">
                        <div className="flex items-center gap-3">
                           <div className={cn("w-2 h-2 rounded-full", stat.color.replace('text', 'bg'))} />
                           <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">{stat.label}</span>
@@ -491,7 +491,7 @@ const CollectGarbage = () => {
                 </div>
               </GlassCard>
 
-              <GlassCard className="p-8 border-white/5 text-white" hover={false}>
+              <GlassCard className="p-8 border-white/5 gradient-border text-white" hover={false}>
                 <div className="flex items-start gap-4">
                   <div className="p-2 bg-primary/10 rounded-lg text-primary"><Info className="w-4 h-4" /></div>
                   <div>

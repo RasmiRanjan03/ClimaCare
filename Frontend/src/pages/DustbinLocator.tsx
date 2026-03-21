@@ -235,7 +235,7 @@ const DustbinLocator = () => {
 
   return (
     <DashboardLayout>
-      <div className="min-h-screen relative overflow-hidden bg-background">
+      <div className="min-h-screen relative overflow-hidden">
         <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto space-y-12">
           {/* Header Section */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -251,7 +251,7 @@ const DustbinLocator = () => {
                 <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Gis Node Protocol</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight uppercase">
-                Dustbin <span className="text-primary">Locator</span>
+                Dustbin <span className="text-gradient-secondary">Locator</span>
               </h1>
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                 <Activity className="w-3 h-3 text-primary" />
@@ -268,7 +268,7 @@ const DustbinLocator = () => {
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={handleAddDustbinClick}
-                className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all"
+                className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/30 hover:shadow-primary/50 glow-primary transition-all"
               >
                 <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
                 Add Dustbin
@@ -319,7 +319,7 @@ const DustbinLocator = () => {
           </AnimatePresence>
 
       <div className="grid lg:grid-cols-3 gap-8">
-        <GlassCard className={cn("lg:col-span-2 min-h-[500px] relative overflow-hidden p-0 border-0", pickingLocation && "ring-4 ring-warning/30 cursor-crosshair")} hover={false} glowColor={pickingLocation ? "warning" : "primary"}>
+        <GlassCard className={cn("lg:col-span-2 min-h-[500px] relative overflow-hidden p-0 border-0 gradient-border", pickingLocation && "ring-4 ring-warning/30 cursor-crosshair")} hover={false} glowColor={pickingLocation ? "warning" : "primary"}>
           <MapContainer {...{ center: userLocation ? [userLocation.lat, userLocation.lng] : [20.365908, 85.7592686], zoom: 15, scrollWheelZoom: true, className: "h-[500px] w-full z-0" } as any}>
             <TileLayer {...{ attribution: "&copy; OpenStreetMap contributors", url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" } as any} />
             <MapClickHandler enabled={pickingLocation} onLocationPick={handleLocationPick} />
@@ -336,7 +336,7 @@ const DustbinLocator = () => {
                       <span className={cn("px-3 py-1 rounded-full text-[10px] font-bold uppercase", d.status === 'full' ? 'bg-destructive/10 text-destructive' : d.status === 'mid' ? 'bg-warning/10 text-warning' : 'bg-secondary/10 text-secondary')}>{d.status}</span>
                     </div>
                     <div className="flex gap-2">
-                       {token && <button className="flex-1 py-2 bg-muted/50 text-foreground rounded-lg text-[10px] font-bold" onClick={() => handleEditDustbin(d)}>Edit</button>}
+                       {token && <button className="flex-1 py-2 bg-white/5 text-foreground rounded-lg text-[10px] font-bold hover:bg-white/10 transition-colors" onClick={() => handleEditDustbin(d)}>Edit</button>}
                        <button className="flex-[2] py-2 bg-primary text-primary-foreground rounded-lg text-[10px] font-bold" onClick={() => window.open(`https://www.google.com/maps/dir/?api=1&origin=${userLocation?.lat},${userLocation?.lng}&destination=${d.lat},${d.lng}`, "_blank")}>Directions</button>
                     </div>
                   </div>
@@ -349,12 +349,12 @@ const DustbinLocator = () => {
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{nearest.length > 0 ? "Nearer Dustbin" : "All Dustbins"}</h3>
-            <span className="text-[10px] font-bold bg-muted/50 px-3 py-1 rounded-full">{(nearest.length > 0 ? nearest : dustbins).length} Units</span>
+            <span className="text-[10px] font-bold bg-white/10 px-3 py-1 rounded-full">{(nearest.length > 0 ? nearest : dustbins).length} Units</span>
           </div>
           <div className="space-y-3 max-h-[430px] overflow-y-auto pr-2 custom-scrollbar">
             {(nearest.length > 0 ? nearest : dustbins).map((d: any, i: number) => (
               <motion.div key={d._id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
-                <GlassCard className={cn("cursor-pointer p-4 group", selected === d._id ? "glow-primary bg-primary/5" : "hover:bg-muted/20")} hover glowColor={d.status === 'full' ? 'danger' : d.status === 'mid' ? 'warning' : 'secondary'}>
+                <GlassCard className={cn("cursor-pointer p-4 group", selected === d._id ? "glow-primary bg-primary/5" : "hover:bg-white/10")} hover glowColor={d.status === 'full' ? 'danger' : d.status === 'mid' ? 'warning' : 'secondary'}>
                   <div onClick={() => setSelected(d._id)} className="flex items-center gap-4">
                     <div className={cn("p-3 rounded-xl", d.status === 'full' ? 'bg-destructive/10 text-destructive' : d.status === 'mid' ? 'bg-warning/10 text-warning' : 'bg-secondary/10 text-secondary')}>
                       <Trash2 className="w-4 h-4" />
@@ -369,7 +369,7 @@ const DustbinLocator = () => {
               </motion.div>
             ))}
           </div>
-          <motion.button onClick={() => setShowDetails(!showDetails)} className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-muted/30 text-muted-foreground font-bold text-xs uppercase tracking-widest border border-border/50">
+          <motion.button onClick={() => setShowDetails(!showDetails)} className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/5 text-white/50 font-bold text-xs uppercase tracking-widest border border-white/10">
             <Filter className="w-3.5 h-3.5" /> {showDetails ? "Hide" : "Filter"}
           </motion.button>
           <AnimatePresence>

@@ -116,7 +116,7 @@ const WasteClassification = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
             <h1 className="text-5xl font-black text-foreground uppercase tracking-tight italic">
-              WASTE <span className="text-gradient-primary">IDENTIFIER</span>
+              WASTE <span className="text-gradient-secondary">IDENTIFIER</span>
             </h1>
             <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.2em] opacity-70">
               Deploying computer vision for automated material categorization and optimization.
@@ -129,7 +129,7 @@ const WasteClassification = () => {
         {/* ── Upload Section ── */}
         <div className="space-y-6">
           <GlassCard
-            className="relative overflow-hidden min-h-[400px] flex flex-col items-center justify-center border-2 border-dashed border-primary/20 hover:border-primary/40 transition-colors"
+            className="relative overflow-hidden min-h-[400px] flex flex-col items-center justify-center border-2 border-dashed border-primary/20 hover:border-primary/40 transition-colors gradient-border"
             hover={false}
           >
             <input
@@ -222,7 +222,8 @@ const WasteClassification = () => {
           {/* Category legend */}
           <div className="grid grid-cols-2 gap-4">
             {wasteCategories.map((cat) => (
-              <GlassCard key={cat.id} className="p-4" delay={0.1}>
+              <div key={cat.id} className="card-3d">
+              <GlassCard className="p-4 gradient-border" delay={0.1}>
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg" style={{ backgroundColor: `${cat.color}20` }}>
                     <cat.icon className="w-4 h-4" style={{ color: cat.color }} />
@@ -233,6 +234,7 @@ const WasteClassification = () => {
                   </div>
                 </div>
               </GlassCard>
+              </div>
             ))}
           </div>
         </div>
@@ -251,11 +253,11 @@ const WasteClassification = () => {
                 {/* Classification header card */}
                 <GlassCard
                   glowColor={
-                    result.category.id === "recyclable" ? "primary"
-                    : result.category.id === "organic"   ? "secondary"
-                    : "warning"
+                    result.category.id === 'recyclable' ? 'primary'
+                    : result.category.id === 'organic'   ? 'secondary'
+                    : 'warning'
                   }
-                  className="p-8 border-white/10"
+                  className="p-8 border-white/10 gradient-border"
                 >
                   <div className="flex items-center gap-3 text-primary mb-6">
                     <div className="p-2 bg-primary/10 rounded-xl border border-primary/20">
@@ -319,7 +321,7 @@ const WasteClassification = () => {
 
                 {/* Decomposition method card */}
                 {result.decompositionMethod && (
-                  <GlassCard className="p-8 border-white/5" hover={false}>
+                  <GlassCard className="p-8 border-white/5 gradient-border" hover={false}>
                     <div className="flex items-center gap-3 text-primary mb-4">
                       <FlaskConical className="w-4 h-4" />
                       <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Chemical Breakdown</span>
@@ -331,7 +333,7 @@ const WasteClassification = () => {
                 )}
 
                 {/* Why it matters */}
-                <GlassCard className="p-8 border-white/5 bg-warning/5" hover={false}>
+                <GlassCard className="p-8 border-warning/20 bg-warning/5 gradient-border" hover={false}>
                   <div className="flex items-center gap-3 text-warning mb-4">
                     <AlertCircle className="w-4 h-4" />
                     <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Planetary Impact</span>

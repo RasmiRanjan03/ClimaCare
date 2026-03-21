@@ -88,7 +88,7 @@ const Profile = () => {
 
   return (
     <DashboardLayout>
-      <div className="min-h-screen relative overflow-hidden bg-background">
+      <div className="min-h-screen relative overflow-hidden">
         <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto space-y-12">
           {/* Header Section */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -104,7 +104,7 @@ const Profile = () => {
                 <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">User Protocol</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight uppercase">
-                Profile <span className="text-primary">Dashboard</span>
+                Profile <span className="text-gradient-secondary">Dashboard</span>
               </h1>
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                 <Activity className="w-3 h-3 text-primary" />
@@ -136,7 +136,7 @@ const Profile = () => {
               transition={{ delay: 0.1 }}
               className="lg:col-span-4 space-y-8"
             >
-              <GlassCard className="p-10 flex flex-col items-center text-center border-white/10 overflow-hidden group" glowColor="primary">
+              <GlassCard className="p-10 flex flex-col items-center text-center border-primary/20 overflow-hidden group gradient-border" glowColor="primary">
                 <div className="relative mb-8">
                   <div className="absolute inset-0 bg-primary/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500" />
                   <div className="relative w-32 h-32 rounded-full bg-gradient-to-br from-primary via-primary/80 to-secondary p-1">
@@ -170,7 +170,7 @@ const Profile = () => {
                     <motion.div 
                       initial={{ width: 0 }}
                       animate={{ width: '85%' }}
-                      className="h-full bg-gradient-to-r from-primary to-secondary"
+                      className="h-full bg-gradient-to-r from-primary via-secondary to-accent"
                     />
                   </div>
                 </div>
@@ -181,7 +181,7 @@ const Profile = () => {
                 </div>
               </GlassCard>
 
-              <GlassCard className="p-8 border-white/5 overflow-hidden" glowColor="secondary">
+              <GlassCard className="p-8 border-secondary/20 overflow-hidden gradient-border card-3d" glowColor="secondary">
                  <div className="flex items-center gap-4 mb-6">
                     <div className="p-3 bg-secondary/10 rounded-2xl text-secondary">
                        <Activity className="w-5 h-5" />
@@ -192,15 +192,16 @@ const Profile = () => {
                     </div>
                  </div>
                  <div className="h-[100px] flex items-end gap-2 px-2">
-                    {[40, 70, 45, 90, 65, 80, 55].map((h, i) => (
-                      <motion.div 
-                        key={i}
-                        initial={{ height: 0 }}
-                        animate={{ height: `${h}%` }}
-                        transition={{ delay: 0.5 + i * 0.1 }}
-                        className="flex-1 bg-secondary/20 rounded-t-lg hover:bg-secondary/40 transition-colors"
-                      />
-                    ))}
+                  {[40, 70, 45, 90, 65, 80, 55].map((h, i) => (
+                       <motion.div 
+                         key={i}
+                         initial={{ height: 0 }}
+                         animate={{ height: `${h}%` }}
+                         transition={{ delay: 0.5 + i * 0.1 }}
+                         className="flex-1 rounded-t-lg hover:opacity-100 transition-all"
+                         style={{ background: `hsl(${142 - i * 10} 72% ${44 + i * 3}%)`, opacity: 0.6 }}
+                       />
+                     ))}
                  </div>
               </GlassCard>
             </motion.div>
@@ -212,7 +213,7 @@ const Profile = () => {
               transition={{ delay: 0.2 }}
               className="lg:col-span-8"
             >
-              <GlassCard className="p-10 border-white/10 h-full" hover={false} glowColor="primary">
+              <GlassCard className="p-10 border-primary/20 h-full gradient-border" hover={false} glowColor="primary">
                 <div className="flex items-center justify-between mb-12">
                   <div className="flex items-center gap-4">
                     <div className="p-3 bg-primary/10 rounded-2xl text-primary border border-primary/10">

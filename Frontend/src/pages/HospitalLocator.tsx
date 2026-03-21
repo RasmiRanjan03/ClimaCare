@@ -64,7 +64,7 @@ const HospitalLocator = () => {
 
   return (
     <DashboardLayout>
-      <div className="min-h-screen relative overflow-hidden bg-background">
+      <div className="min-h-screen relative overflow-hidden">
         <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto space-y-12">
           {/* Header Section */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -80,7 +80,7 @@ const HospitalLocator = () => {
                 <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Medical Response Protocol</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight uppercase">
-                Medical <span className="text-primary">Sentinel</span>
+                Medical <span className="text-gradient-secondary">Sentinel</span>
               </h1>
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                 <Activity className="w-3 h-3 text-primary" />
@@ -98,7 +98,7 @@ const HospitalLocator = () => {
                 whileTap={{ scale: 0.98 }}
                 onClick={handleFindNearest}
                 disabled={loading}
-                className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all disabled:opacity-50"
+                className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/30 hover:shadow-primary/50 glow-primary transition-all disabled:opacity-50"
               >
                 {loading ? (
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground" />
@@ -110,7 +110,7 @@ const HospitalLocator = () => {
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Map Container */}
-        <GlassCard className="lg:col-span-2 min-h-[500px] relative overflow-hidden p-0 border-0" hover={false} glowColor="primary">
+        <GlassCard className="lg:col-span-2 min-h-[500px] relative overflow-hidden p-0 border-0 gradient-border" hover={false} glowColor="primary">
           <MapContainer {...{ center: userLocation ? [userLocation.lat, userLocation.lng] : [20.365809, 85.7592686], zoom: 14, scrollWheelZoom: true, className: "h-[500px] w-full z-0" } as any}>
             <TileLayer {...{ attribution: "&copy; OpenStreetMap contributors", url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" } as any} />
             {userLocation && (
@@ -129,7 +129,7 @@ const HospitalLocator = () => {
                     </div>
                     <div className="flex gap-2">
                        <button
-                          className="flex-1 py-2 bg-muted/50 text-foreground rounded-lg text-[10px] font-bold hover:bg-muted transition-colors"
+                          className="flex-1 py-2 bg-white/5 text-foreground rounded-lg text-[10px] font-bold hover:bg-white/10 transition-colors"
                           onClick={() => { setSelected(h.id); setShowDetails(false); }}
                         >Details</button>
                        <button
@@ -153,7 +153,7 @@ const HospitalLocator = () => {
             <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">
               {hospitals.length > 0 ? "Detected Nodes" : "Network Inactive"}
             </h3>
-            <span className="text-[10px] font-bold bg-muted/50 px-3 py-1 rounded-full">{hospitals.length} Units</span>
+            <span className="text-[10px] font-bold bg-white/10 px-3 py-1 rounded-full">{hospitals.length} Units</span>
           </div>
           
           <div className="space-y-3 max-h-[430px] overflow-y-auto pr-2 custom-scrollbar">
@@ -172,8 +172,8 @@ const HospitalLocator = () => {
               >
                 <GlassCard
                   className={cn(
-                    "cursor-pointer p-4 group border-border/10",
-                    selected === h.id ? "glow-primary bg-primary/5 border-primary/20" : "hover:bg-muted/20"
+                    "cursor-pointer p-4 group border-border/10 gradient-border",
+                    selected === h.id ? "glow-primary bg-primary/5 border-primary/20" : "hover:bg-white/10"
                   )}
                   hover
                   glowColor="primary"
@@ -199,7 +199,7 @@ const HospitalLocator = () => {
             ))}
           </div>
 
-          <GlassCard className="mt-auto p-6" hover={false} glowColor="secondary">
+          <GlassCard className="mt-auto p-6 gradient-border" hover={false} glowColor="secondary">
              <div className="flex items-center gap-3 mb-4">
                 <Heart className="w-5 h-5 text-secondary animate-pulse" />
                 <h4 className="text-sm font-black text-foreground uppercase tracking-widest">Health Sentinel</h4>
@@ -218,7 +218,7 @@ const HospitalLocator = () => {
             exit={{ opacity: 0, y: 30 }}
             className="mt-10"
           >
-            <GlassCard hover={false} glowColor="primary" className="p-8 border-primary/20 glass-strong">
+            <GlassCard hover={false} glowColor="primary" className="p-8 border-primary/20 glass-strong gradient-border">
               <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-4">
                    <div className="p-4 bg-primary/20 rounded-2xl relative">
@@ -233,7 +233,7 @@ const HospitalLocator = () => {
                       </div>
                    </div>
                 </div>
-                <button onClick={() => { setSelected(null); setShowDetails(false); }} className="p-3 hover:bg-muted/50 rounded-full transition-colors group">
+                <button onClick={() => { setSelected(null); setShowDetails(false); }} className="p-3 hover:bg-white/10 rounded-full transition-colors group">
                   <X className="w-6 h-6 text-muted-foreground group-hover:text-foreground" />
                 </button>
               </div>
@@ -260,7 +260,7 @@ const HospitalLocator = () => {
                   whileHover={{ scale: 1.05, x: 5 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setShowDetails(!showDetails)}
-                  className="px-8 py-3.5 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/20"
+                  className="px-8 py-3.5 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/30 glow-primary transition-all"
                 >
                   {showDetails ? "Cancel Request" : "Initiate Appointment"}
                 </motion.button>
@@ -281,7 +281,7 @@ const HospitalLocator = () => {
                     initial={{ opacity: 0, height: 0, marginTop: 0 }}
                     animate={{ opacity: 1, height: "auto", marginTop: 32 }}
                     exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                    className="overflow-hidden bg-muted/20 rounded-3xl p-8 border border-border/30"
+                    className="overflow-hidden bg-white/5 rounded-3xl p-8 border border-white/10"
                   >
                     <div className="grid md:grid-cols-2 gap-8">
                       <div className="space-y-6">

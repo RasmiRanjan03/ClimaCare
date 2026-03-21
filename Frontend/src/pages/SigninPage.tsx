@@ -4,7 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAppContext } from '@/context/AppContext';
 import { toast } from 'sonner';
-import ParticleBackground from '@/components/ParticleBackground';
+import ThreeBackground from '@/components/ThreeBackground';
 import Navbar from '@/components/Navbar';
 
 const SigninPage = () => {
@@ -28,12 +28,13 @@ const SigninPage = () => {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden flex flex-col">
-      <ParticleBackground />
-      
+      <ThreeBackground />
+
       {/* Premium Background Accents */}
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[160px] animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-secondary/10 rounded-full blur-[160px] animate-pulse" style={{ animationDelay: '3s' }} />
+      <div className="fixed inset-0 pointer-events-none z-[1]">
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/8 rounded-full blur-[180px] animate-pulse" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-secondary/8 rounded-full blur-[180px] animate-pulse" style={{ animationDelay: '3s' }} />
+        <div className="absolute top-[40%] right-[20%] w-[30%] h-[30%] bg-accent/5 rounded-full blur-[140px] animate-pulse" style={{ animationDelay: '6s' }} />
       </div>
 
       <Navbar />
@@ -60,12 +61,12 @@ const SigninPage = () => {
 
             <div className="space-y-4">
               <h1 className="text-6xl font-black leading-[0.9] tracking-tighter uppercase italic">
-                <span className="text-gradient-primary">CLIMA</span>
+                <span className="text-gradient-secondary neon-text">CLIMA</span>
                 <br />
                 <span className="text-foreground">CARE</span>
-                <span className="text-primary opacity-50">.</span>
+                <span className="text-primary opacity-40">.</span>
               </h1>
-              <div className="h-1 w-32 bg-primary/30 rounded-full" />
+              <div className="h-1 w-36 rounded-full bg-gradient-to-r from-primary via-secondary to-accent" />
             </div>
 
             <p className="text-lg text-muted-foreground max-w-md leading-relaxed font-bold uppercase tracking-wide opacity-80">
@@ -84,9 +85,9 @@ const SigninPage = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 + i * 0.1 }}
-                  className="bg-white/5 border border-white/5 rounded-2xl p-6 hover:bg-white/10 transition-colors group"
+                  className="card-3d glass rounded-2xl p-6 gradient-border group"
                 >
-                  <div className="text-2xl font-black text-gradient-primary mb-1 group-hover:scale-105 transition-transform italic">{s.val}</div>
+                  <div className="text-2xl font-black text-gradient-secondary mb-1 group-hover:scale-105 transition-transform italic">{s.val}</div>
                   <div className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em]">{s.label}</div>
                 </motion.div>
               ))}
@@ -99,7 +100,7 @@ const SigninPage = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <div className="bg-card/30 backdrop-blur-3xl rounded-[2.5rem] p-10 border border-white/10 shadow-2xl relative overflow-hidden group">
+            <div className="bg-card/30 backdrop-blur-3xl rounded-[2.5rem] p-10 border border-primary/20 shadow-2xl relative overflow-hidden group gradient-border glow-primary">
               <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform">
                 <Zap className="w-32 h-32 text-primary" />
               </div>
@@ -112,7 +113,7 @@ const SigninPage = () => {
                   </div>
                   <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Initialize Session</span>
                 </div>
-                <h2 className="text-4xl font-black text-foreground uppercase tracking-tight">Identity <span className="text-primary italic">Verify</span></h2>
+                <h2 className="text-4xl font-black text-foreground uppercase tracking-tight">Identity <span className="text-gradient-secondary italic">Verify</span></h2>
                 <p className="text-[11px] font-bold text-muted-foreground mt-2 uppercase tracking-widest opacity-60">Establish secure uplink with ClimaCare Sentinel Network</p>
               </div>
 
@@ -184,7 +185,7 @@ const SigninPage = () => {
                   disabled={authLoading}
                   whileHover={{ scale: 1.01, y: -2 }}
                   whileTap={{ scale: 0.99 }}
-                  className="w-full mt-4 px-8 py-5 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-[0.3em] shadow-2xl shadow-primary/20 hover:shadow-primary/40 transition-all flex items-center justify-center gap-4 disabled:opacity-50 disabled:cursor-not-allowed group"
+                  className="w-full mt-4 px-8 py-5 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-[0.3em] shadow-2xl shadow-primary/30 hover:shadow-primary/50 glow-primary transition-all flex items-center justify-center gap-4 disabled:opacity-50 disabled:cursor-not-allowed group relative overflow-hidden"
                 >
                   {authLoading ? (
                     <><Loader2 className="w-4 h-4 animate-spin" /><span>Syncing Neural Link...</span></>

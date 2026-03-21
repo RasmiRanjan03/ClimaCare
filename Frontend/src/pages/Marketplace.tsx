@@ -265,7 +265,7 @@ const Marketplace = () => {
 
         {/* Navigation & Filtering Interface */}
         <div className="space-y-8">
-          <div className="flex items-center gap-2 p-1.5 bg-muted/20 backdrop-blur-3xl rounded-2xl w-fit border border-white/5 shadow-2xl">
+          <div className="flex items-center gap-2 p-1.5 bg-white/5 backdrop-blur-3xl rounded-2xl w-fit border border-white/10 shadow-2xl">
             {(['browse', 'my-activity'] as const).map((tab) => (
               <button 
                 key={tab}
@@ -289,7 +289,7 @@ const Marketplace = () => {
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex flex-col lg:flex-row gap-6 p-6 rounded-3xl bg-muted/10 border border-white/5 shadow-inner"
+              className="flex flex-col lg:flex-row gap-6 p-6 rounded-3xl bg-white/5 border border-white/10 shadow-inner"
             >
               <div className="relative flex-1 group">
                 <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
@@ -298,7 +298,7 @@ const Marketplace = () => {
                   placeholder="Scan marketplace for resources..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-14 pr-6 py-4 rounded-2xl bg-muted/30 border border-border/50 focus:ring-2 focus:ring-primary/40 outline-none text-sm font-bold tracking-tight transition-all placeholder:uppercase placeholder:text-[10px] placeholder:tracking-[0.2em] shadow-inner"
+                   className="w-full pl-14 pr-6 py-4 rounded-2xl bg-white/5 border border-white/10 focus:ring-2 focus:ring-primary/40 outline-none text-sm font-bold tracking-tight transition-all placeholder:uppercase placeholder:text-[10px] placeholder:tracking-[0.2em] shadow-inner"
                 />
               </div>
               
@@ -387,7 +387,7 @@ const Marketplace = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05, duration: 0.5 }}
                 >
-                  <GlassCard className="group h-full flex flex-col p-0 overflow-hidden border-white/5 bg-white/5" hover={true} glowColor={product.category === 'Plastic' ? 'primary' : 'secondary'}>
+                  <GlassCard className="group h-full flex flex-col p-0 overflow-hidden border-white/10 bg-transparent" hover={true} glowColor={product.category === 'Plastic' ? 'primary' : 'secondary'}>
                     <div className="aspect-[5/4] bg-muted/10 relative overflow-hidden">
                       {product.image ? (
                         <motion.img 
@@ -446,7 +446,7 @@ const Marketplace = () => {
                           whileTap={{ scale: 0.9 }}
                           onClick={() => handleBuyProduct(product._id)}
                           disabled={loadingContact}
-                          className="p-2.5 bg-white/5 hover:bg-primary hover:text-primary-foreground rounded-xl transition-all border border-white/10 text-muted-foreground"
+                          className="p-2.5 bg-white/10 hover:bg-primary hover:text-primary-foreground rounded-xl transition-all border border-white/20 text-muted-foreground"
                         >
                           <ChevronRight className="w-4 h-4" />
                         </motion.button>
