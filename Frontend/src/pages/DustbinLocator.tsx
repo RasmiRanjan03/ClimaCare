@@ -328,18 +328,64 @@ const DustbinLocator = () => {
             {(nearest.length > 0 ? nearest : dustbins).map((d: any) => (
               <Marker {...{ key: d._id, position: [d.lat, d.lng], icon: getDustbinIcon(d.status), eventHandlers: { click: () => setSelected(d._id) } } as any}>
                 <Popup {...{ className: "premium-popup" } as any}>
-                  <div className="p-3 w-64">
-                    <div className="font-black text-black  text-lg mb-2 text-foreground">{d.name}</div>
-                    <img src={d.imageUrl} alt={d.name} className="w-full h-32 object-cover rounded-xl mb-3" />
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-[10px] font-bold text-muted-foreground uppercase">Status</span>
-                      <span className={cn("px-3 py-1 rounded-full text-[10px] font-bold uppercase", d.status === 'full' ? 'bg-destructive/10 text-destructive' : d.status === 'mid' ? 'bg-warning/10 text-warning' : 'bg-secondary/10 text-secondary')}>{d.status}</span>
-                    </div>
-                    <div className="flex gap-2">
-                       {token && <button className="flex-1 py-2 bg-white/5 text-foreground rounded-lg text-[10px] font-bold hover:bg-white/10 transition-colors" onClick={() => handleEditDustbin(d)}>Edit</button>}
-                       <button className="flex-[2] py-2 bg-primary text-primary-foreground rounded-lg text-[10px] font-bold" onClick={() => window.open(`https://www.google.com/maps/dir/?api=1&origin=${userLocation?.lat},${userLocation?.lng}&destination=${d.lat},${d.lng}`, "_blank")}>Directions</button>
-                    </div>
-                  </div>
+                  <motion.div 
+                    initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                    className="p-1 w-[280px] text-foreground"
+                  >
+                     <div className="relative rounded-2xl overflow-hidden mb-4 group border border-white/10 shadow-2xl">
+                       <img src={d.imageUrl} alt={d.name} className="w-full h-36 object-cover transition-transform duration-700 group-hover:scale-110" />
+                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+                       <div className="absolute bottom-3 left-4 right-4 flex justify-between items-end">
+                         <div>
+                           <div className="text-[10px] font-black text-white/50 uppercase tracking-[0.3em] mb-1">Node Identifier</div>
+                           <div className="font-black text-xl text-white leading-none tracking-tight shadow-black drop-shadow-md">{d.name}</div>
+                         </div>
+                       </div>
+                     </div>
+
+                     <div className="px-1 mb-5">
+                       <div className="flex items-center justify-between mb-2">
+                          <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                            <Activity className="w-3 h-3" /> Capacity Level
+                          </span>
+                          <span className={cn("text-[10px] font-black uppercase tracking-widest", 
+                             d.status === 'full' ? 'text-destructive' : d.status === 'mid' ? 'text-warning' : 'text-primary'
+                          )}>{d.status === 'full' ? 'Critical' : d.status === 'mid' ? 'Moderate' : 'Optimal'}</span>
+                       </div>
+                       
+                       <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden border border-white/5 relative">
+                          <motion.div 
+                            initial={{ width: 0 }}
+                            animate={{ width: d.status === 'full' ? '100%' : d.status === 'mid' ? '50%' : '15%' }}
+                            transition={{ duration: 1, delay: 0.1, type: "spring" }}
+                            className={cn("h-full rounded-full shadow-[0_0_10px_currentColor]", 
+                              d.status === 'full' ? 'bg-destructive' : d.status === 'mid' ? 'bg-warning' : 'bg-primary'
+                            )}
+                          />
+                       </div>
+                     </div>
+
+                     <div className="flex gap-2 px-1">
+                        {token && (
+                           <motion.button 
+                              whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                              className="flex-1 py-3 bg-white/5 hover:bg-white/10 text-foreground rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border border-white/10 flex items-center justify-center gap-2" 
+                              onClick={(e) => { e.stopPropagation(); handleEditDustbin(d); }}
+                           >
+                              <Edit2 className="w-3.5 h-3.5" /> Edit
+                           </motion.button>
+                        )}
+                        <motion.button 
+                           whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                           className="flex-[2] py-3 bg-primary text-primary-foreground rounded-xl text-[10px] font-black uppercase tracking-widest glow-primary shadow-xl shadow-primary/20 flex items-center justify-center gap-2" 
+                           onClick={(e) => { e.stopPropagation(); window.open(`https://www.google.com/maps/dir/?api=1&origin=${userLocation?.lat},${userLocation?.lng}&destination=${d.lat},${d.lng}`, "_blank"); }}
+                        >
+                           <Navigation className="w-3.5 h-3.5" /> Navigate
+                        </motion.button>
+                     </div>
+                  </motion.div>
                 </Popup>
               </Marker>
             ))}
