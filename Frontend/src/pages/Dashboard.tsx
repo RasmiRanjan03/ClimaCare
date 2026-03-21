@@ -1,8 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger);
 import {
   LayoutDashboard,
   Trash2,
@@ -64,23 +61,6 @@ const metrics = [
 
 const Dashboard = () => {
   const [showDetails, setShowDetails] = useState(false);
-  const metricsRef = useRef<HTMLDivElement>(null);
-  const activityRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(metricsRef.current?.querySelectorAll('.metric-card') ?? [], {
-        y: 50, opacity: 0, stagger: 0.12, duration: 0.7, ease: 'power3.out',
-        scrollTrigger: { trigger: metricsRef.current, start: 'top 85%' },
-      });
-      gsap.from(activityRef.current?.querySelectorAll('.activity-row') ?? [], {
-        x: -20, opacity: 0, stagger: 0.1, duration: 0.6, ease: 'power3.out',
-        scrollTrigger: { trigger: activityRef.current, start: 'top 85%' },
-      });
-    });
-    return () => ctx.revert();
-  }, []);
-
   return (
     <DashboardLayout>
       <div className="min-h-screen relative overflow-hidden">
@@ -124,9 +104,15 @@ const Dashboard = () => {
             </motion.div>
           </div>
 
-      <div ref={metricsRef} className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
+      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
         {metrics.map((m, i) => (
-          <div key={m.title} className="metric-card card-3d">
+          <motion.div 
+            key={m.title} 
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: i * 0.12, duration: 0.5, ease: "easeOut" }}
+            className="metric-card card-3d"
+          >
           <GlassCard glowColor={m.glow} delay={i * 0.1} className="gradient-border h-full">
             <div className="flex items-start justify-between mb-4">
               <div className={cn(
@@ -164,7 +150,7 @@ const Dashboard = () => {
               </div>
             </div>
           </GlassCard>
-          </div>
+          </motion.div>
         ))}
       </div>
 
@@ -229,8 +215,8 @@ const Dashboard = () => {
       {/* Quick Activity with staggered animations */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3, duration: 0.5 }}
         className="mt-10"
       >
         <GlassCard hover={false} className="overflow-hidden gradient-border" glowColor="secondary">
@@ -251,9 +237,8 @@ const Dashboard = () => {
               <motion.div 
                 key={i} 
                 initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.4 + (i * 0.1), duration: 0.4 }}
                 className="activity-row flex items-center gap-4 py-3 px-4 rounded-xl hover:bg-white/10 transition-colors group border-b border-white/5 last:border-0 card-3d"
               >
                 <div className={cn(

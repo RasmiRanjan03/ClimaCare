@@ -329,7 +329,7 @@ const DustbinLocator = () => {
               <Marker {...{ key: d._id, position: [d.lat, d.lng], icon: getDustbinIcon(d.status), eventHandlers: { click: () => setSelected(d._id) } } as any}>
                 <Popup {...{ className: "premium-popup" } as any}>
                   <div className="p-3 w-64">
-                    <div className="font-black text-black text-lg mb-2 text-foreground">{d.name}</div>
+                    <div className="font-black text-black  text-lg mb-2 text-foreground">{d.name}</div>
                     <img src={d.imageUrl} alt={d.name} className="w-full h-32 object-cover rounded-xl mb-3" />
                     <div className="flex items-center justify-between mb-4">
                       <span className="text-[10px] font-bold text-muted-foreground uppercase">Status</span>
