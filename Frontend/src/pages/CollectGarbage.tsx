@@ -18,7 +18,11 @@ import {
   TrendingUp, 
   LayoutGrid, 
   ChevronRight,
-  RefreshCw
+  RefreshCw,
+  Edit2,
+  Plus,
+  X,
+  Trash2
 } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import GlassCard from "@/components/GlassCard";
@@ -200,6 +204,63 @@ const CollectGarbage = () => {
   const [error, setError] = useState<string | null>(null);
   const [mapCenter, setMapCenter] = useState<[number, number]>([20.2520, 85.8530]);
 
+  const [editingDustbin, setEditingDustbin] = useState<any>(null);
+  const [editForm, setEditForm] = useState({ name: "", status: "" });
+  const [editLoading, setEditLoading] = useState(false);
+  const [editError, setEditError] = useState("");
+
+  const handleEditDustbin = (dustbin: any) => {
+    setEditingDustbin(dustbin);
+    setEditForm({ name: dustbin.name, status: dustbin.status });
+    setEditError("");
+  };
+
+  const handleUpdateDustbin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDustbin) return;
+    setEditLoading(true);
+    setEditError("");
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/dustbins/${editingDustbin._id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(editForm)
+      });
+      const data = await response.json();
+      if (data.status === 'success') {
+        fetchAllDustbins();
+        setEditingDustbin(null);
+        import('sonner').then(({ toast }) => toast.success('Dustbin parameters updated successfully.'));
+      } else {
+        setEditError(data.message || 'Failed to update dustbin');
+      }
+    } catch (err) {
+      setEditError('Failed to update dustbin');
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  const handleDeleteDustbin = async (dustbin: any) => {
+    if (!window.confirm(`Delete "${dustbin.name}"? This action is irreversible.`)) return;
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/dustbins/${dustbin._id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+      const data = await response.json();
+      if (data.status === 'success') {
+        fetchAllDustbins();
+        setEditingDustbin(null);
+        import('sonner').then(({ toast }) => toast.success('Dustbin removed from network.'));
+      }
+    } catch (err) {
+      alert('Failed to delete');
+    }
+  };
+
+
   useEffect(() => {
     const styleElement = document.createElement('style');
     styleElement.textContent = customRoutingStyles;
@@ -362,41 +423,32 @@ const CollectGarbage = () => {
                       {allDustbins.map((bin) => (
                         <Marker key={bin._id} {...{ position: [bin.lat, bin.lng], icon: getDustbinIcon(bin.status) } as any}>
                           <Popup {...{ className: "premium-popup" } as any}>
-                            <div className="p-4 min-w-[240px] space-y-4 text-white">
-                               <div className="flex items-start justify-between">
-                                  <div>
-                                     <h3 className="text-xs font-black uppercase tracking-widest mb-1">{bin.name}</h3>
-                                     <div className="flex items-center gap-2">
-                                        <div className={cn("w-2 h-2 rounded-full animate-pulse", 
-                                           bin.status === 'full' ? 'bg-destructive' : 
-                                           bin.status === 'mid' ? 'bg-warning' : 'bg-primary'
-                                        )} />
-                                        <span className="text-[10px] font-black uppercase tracking-tighter opacity-50">{bin.status} Protocol</span>
-                                     </div>
-                                  </div>
-                                  {optimizedRoute.find(r => r._id === bin._id) && (
-                                     <div className="bg-primary/20 text-primary px-3 py-1 rounded-lg text-[10px] font-black uppercase">
-                                       #{bin.stopNumber}
-                                     </div>
+                            <div className="p-3 w-64 text-foreground">
+                               <div className="font-black text-lg mb-2">{bin.name}</div>
+                               <img src={bin.imageUrl} alt={bin.name} className="w-full h-32 object-cover rounded-xl mb-3 border border-white/5" />
+                               <div className="flex items-center justify-between mb-4">
+                                  <span className="text-[10px] font-bold text-muted-foreground uppercase">Stability</span>
+                                  <span className={cn("px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter", 
+                                     bin.status === 'full' ? 'bg-destructive/10 text-destructive' : 
+                                     bin.status === 'mid' ? 'bg-warning/10 text-warning' : 'bg-primary/10 text-primary'
+                                  )}>{bin.status}</span>
+                               </div>
+                               <div className="flex gap-2">
+                                  {token && (
+                                     <button 
+                                        className="flex-1 py-2 bg-white/5 text-foreground rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-colors border border-white/10" 
+                                        onClick={() => handleEditDustbin(bin)}
+                                     >
+                                        Edit
+                                     </button>
                                   )}
+                                  <button 
+                                     className="flex-[2] py-2 bg-primary text-primary-foreground rounded-lg text-[10px] font-black uppercase tracking-widest glow-primary" 
+                                     onClick={() => window.open(`https://www.google.com/maps/dir/?api=1&origin=${userLocation?.lat},${userLocation?.lng}&destination=${bin.lat},${bin.lng}`, "_blank")}
+                                  >
+                                     Directions
+                                  </button>
                                </div>
-
-                               <div className="grid grid-cols-2 gap-2 text-[9px] font-bold uppercase tracking-widest">
-                                 <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                                    <div className="opacity-40 mb-1">Priority</div>
-                                    <div className={cn("font-black", bin.priority === 'HIGH' ? 'text-destructive' : 'text-primary')}>{bin.priority}</div>
-                                 </div>
-                                 <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                                    <div className="opacity-40 mb-1">Status</div>
-                                    <div className="text-foreground">{bin.status}</div>
-                                 </div>
-                               </div>
-
-                               {bin.reportedBy && (
-                                  <div className="text-[9px] text-muted-foreground/60 uppercase tracking-widest border-t border-white/5 pt-2">
-                                    Operator: <span className="text-white/60">{bin.reportedBy}</span>
-                                  </div>
-                               )}
                             </div>
                           </Popup>
                         </Marker>
@@ -514,7 +566,32 @@ const CollectGarbage = () => {
               </GlassCard>
             </div>
           </div>
-        </div>
+          <AnimatePresence>
+        {editingDustbin && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEditingDustbin(null)} className="absolute inset-0 bg-background/90 backdrop-blur-xl" />
+            <motion.div initial={{ opacity: 0, scale: 0.9, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 40 }} className="relative w-full max-w-lg">
+              <GlassCard hover={false} className="glass-strong p-8" glowColor="warning">
+                <div className="flex items-center justify-between mb-8">
+                  <div className="flex items-center gap-3"><div className="p-3 bg-warning/20 rounded-2xl"><Edit2 className="w-6 h-6 text-warning" /></div><div><h3 className="text-xl font-black text-foreground uppercase tracking-tight">Edit Bin Node</h3><p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Adjust status parameters</p></div></div>
+                  <button onClick={() => setEditingDustbin(null)} className="p-2 hover:bg-white/10 rounded-full transition-colors"><X className="w-6 h-6 text-muted-foreground" /></button>
+                </div>
+                <form className="space-y-6" onSubmit={handleUpdateDustbin}>
+                  <div><label className="text-[10px] font-black text-muted-foreground mb-2 block uppercase tracking-widest px-1">Node Identifier</label><input className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-warning/50 transition-all" value={editForm.name} onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))} required /></div>
+                  <div><label className="text-[10px] font-black text-muted-foreground mb-2 block uppercase tracking-widest px-1">Condition Protocol</label><select className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:ring-2 focus:ring-warning/50 transition-all" value={editForm.status} onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}><option value="empty" className="bg-background">Empty (Optimized)</option><option value="mid" className="bg-background">Mid Level (Monitoring)</option><option value="full" className="bg-background">Critical (Immediate Collection)</option></select></div>
+                  {editError && <div className="text-destructive text-[10px] font-black uppercase tracking-widest bg-destructive/10 p-3 rounded-lg border border-destructive/20">{editError}</div>}
+                  <div className="flex gap-4">
+                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" className="flex-1 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/20 glow-primary transition-all" disabled={editLoading}>{editLoading ? "Syncing..." : "Update Node"}</motion.button>
+                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="button" onClick={() => setEditingDustbin(null)} className="flex-1 py-4 rounded-2xl bg-white/5 hover:bg-white/10 text-foreground border border-white/10 font-black text-[10px] uppercase tracking-[0.2em] transition-all">Cancel</motion.button>
+                  </div>
+                  <button type="button" onClick={() => handleDeleteDustbin(editingDustbin)} className="w-full flex items-center justify-center gap-2 py-4 rounded-xl border border-destructive/30 text-destructive text-[10px] font-black uppercase tracking-[0.2em] hover:bg-destructive/10 transition-all mt-4"><Trash2 className="w-4 h-4" /> Decommission Node</button>
+                </form>
+              </GlassCard>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
       </div>
     </DashboardLayout>
   );
