@@ -1,12 +1,36 @@
 import { useState, useEffect } from "react";
 import { useAppContext } from "@/context/AppContext";
 import { getCurrentPosition } from "@/lib/geolocation";
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
+import "leaflet-routing-machine";
+import "leaflet-routing-machine/dist/leaflet-routing-machine.css";
 import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, Navigation, Route, Truck, Leaf, Info, Loader2, AlertCircle } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import GlassCard from "@/components/GlassCard";
+
+// Custom CSS to hide routing machine UI elements
+const customRoutingStyles = `
+  .leaflet-routing-container {
+    display: none !important;
+  }
+  .leaflet-routing-collapse-btn {
+    display: none !important;
+  }
+  .leaflet-routing-error {
+    display: none !important;
+  }
+  .leaflet-routing-geocoder {
+    display: none !important;
+  }
+  .leaflet-routing-alternatives-container {
+    display: none !important;
+  }
+  .leaflet-routing-line {
+    pointer-events: none !important;
+  }
+`;
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -97,6 +121,12 @@ const midDustbinIcon = new L.Icon({
   iconSize: [40, 40], iconAnchor: [20, 40], popupAnchor: [0, -40],
 });
 
+// Default dustbin icon for fallback
+const dustbinIcon = new L.Icon({
+  iconUrl: `data:image/svg+xml,${emptyDustbinSvg}`,
+  iconSize: [40, 40], iconAnchor: [20, 40], popupAnchor: [0, -40],
+});
+
 interface RouteImpact {
   distanceKm: number;
   carbonSavedKg: number;
@@ -129,17 +159,170 @@ interface Waypoint {
   lng: number;
 }
 
+// RoutingMachine Sub-Component for Real Road Navigation
+const RoutingMachine = ({ waypoints }: { waypoints: Waypoint[] }) => {
+  const map = useMap();
+  
+  useEffect(() => {
+    console.log("🚛 RoutingMachine: waypoints received:", waypoints);
+    
+    if (!map || waypoints.length < 2) {
+      console.log("🚛 RoutingMachine: Insufficient data - map:", !!map, "waypoints:", waypoints.length);
+      return;
+    }
+
+    // Check if L.Routing is available
+    if (!(L as any).Routing) {
+      console.error("🚛 L.Routing is not available. Make sure leaflet-routing-machine is properly imported.");
+      // Use fallback polylines
+      createFallbackRoute(waypoints, map);
+      return;
+    }
+
+    // Clear any existing routing controls
+    map.eachLayer((layer) => {
+      if ((layer as any)._routingControl) {
+        map.removeControl(layer);
+      }
+    });
+
+    try {
+      // Validate and format waypoints
+      const validWaypoints = waypoints
+        .map(wp => {
+          const lat = wp.lat;
+          const lng = wp.lng;
+          // Validate coordinates
+          if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+            return L.latLng(lat, lng);
+          }
+          return null;
+        })
+        .filter(wp => wp !== null);
+
+      if (validWaypoints.length < 2) {
+        console.log("🚛 Invalid coordinates, using fallback");
+        createFallbackRoute(waypoints, map);
+        return;
+      }
+
+      console.log("🚛 Creating routing control with valid waypoints:", validWaypoints.length);
+
+      // Create routing control with proper OSRM v5 API
+      const routingControl = (L as any).Routing.control({
+        waypoints: validWaypoints,
+        router: (L as any).Routing.osrmv1({
+          serviceUrl: 'https://router.project-osrm.org/route/v1',
+          profile: 'driving',
+          timeout: 5000
+        }),
+        createMarker: () => null, // Prevent duplicate markers
+        addWaypoints: false,
+        draggableWaypoints: false,
+        routeWhileDragging: false,
+        fitSelectedRoutes: true,
+        showAlternatives: false,
+        show: false, // Hide the entire routing control UI
+        lineOptions: {
+          styles: [
+            { color: '#3b82f6', weight: 6, opacity: 0.9 },
+            { color: '#1e40af', weight: 8, opacity: 0.3 },
+            { color: '#60a5fa', weight: 2, opacity: 0.8, dashArray: '10, 10' }
+          ]
+        }
+      }).addTo(map);
+
+      // Mark the control for cleanup
+      (routingControl as any)._routingControl = true;
+      
+      // Add error handling with automatic fallback
+      routingControl.on('routingerror', (e: any) => {
+        console.error("🚛 OSRM routing failed, using fallback polylines:", e);
+        // Remove the failed routing control
+        map.removeControl(routingControl);
+        // Create fallback polylines
+        createFallbackRoute(waypoints, map);
+      });
+
+      // Add success handling
+      routingControl.on('routesfound', (e: any) => {
+        console.log("🚛 OSRM routing successful! Real road navigation active.");
+      });
+
+      console.log("🚛 Routing control added successfully");
+
+      // Cleanup function
+      return () => {
+        if (map && (routingControl as any)._routingControl) {
+          map.removeControl(routingControl);
+          console.log("🚛 Routing control cleaned up");
+        }
+      };
+
+    } catch (err) {
+      console.error("🚛 Error creating routing control:", err);
+      createFallbackRoute(waypoints, map);
+    }
+  }, [map, waypoints]);
+
+  return null;
+};
+
+// Fallback function to create simple polyline if routing fails
+const createFallbackRoute = (waypoints: Waypoint[], map: L.Map) => {
+  console.log("🚛 Creating fallback polyline route");
+  try {
+    const positions = waypoints.map(wp => [wp.lat, wp.lng] as [number, number]);
+    
+    // Main road path
+    L.polyline(positions, {
+      color: '#3b82f6',
+      weight: 6,
+      opacity: 0.9
+    }).addTo(map);
+
+    // Road edge effect
+    L.polyline(positions, {
+      color: '#1e40af',
+      weight: 8,
+      opacity: 0.3
+    }).addTo(map);
+
+    // Center line
+    L.polyline(positions, {
+      color: '#60a5fa',
+      weight: 2,
+      opacity: 0.8,
+      dashArray: '10, 10'
+    }).addTo(map);
+
+    console.log("🚛 Fallback route created successfully");
+  } catch (err) {
+    console.error("🚛 Error creating fallback route:", err);
+  }
+};
+
 const CollectGarbage = () => {
   const { token } = useAppContext();
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [allDustbins, setAllDustbins] = useState<Dustbin[]>([]);
   const [optimizedRoute, setOptimizedRoute] = useState<Dustbin[]>([]);
-  const [roadWaypoints, setRoadWaypoints] = useState<Waypoint[]>([]);
   const [routeImpact, setRouteImpact] = useState<RouteImpact | null>(null);
   const [loading, setLoading] = useState(false);
   const [fetchingDustbins, setFetchingDustbins] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mapCenter, setMapCenter] = useState<[number, number]>([20.2520, 85.8530]);
+
+  // Inject custom CSS to hide routing UI
+  useEffect(() => {
+    const styleElement = document.createElement('style');
+    styleElement.textContent = customRoutingStyles;
+    document.head.appendChild(styleElement);
+    
+    return () => {
+      document.head.removeChild(styleElement);
+    };
+  }, []);
 
   useEffect(() => {
     fetchUserLocation();
@@ -233,7 +416,6 @@ const CollectGarbage = () => {
 
       if (data.status === 'success') {
         setOptimizedRoute(data.route);
-        setRoadWaypoints(data.waypoints || []);
         setRouteImpact(data.impact);
         console.log(`✅ Route calculated with ${data.route?.length || 0} stops`);
       } else {
@@ -261,14 +443,20 @@ const CollectGarbage = () => {
     }
   };
 
-  const routeCoordinates = roadWaypoints.length > 0 
-    ? roadWaypoints.map(wp => [wp.lat, wp.lng] as [number, number])
-    : userLocation && optimizedRoute.length > 0 
+  const routeCoordinates = userLocation && optimizedRoute.length > 0 
     ? [
-        [userLocation.lat, userLocation.lng] as [number, number],
-        ...optimizedRoute.map(bin => [bin.lat, bin.lng] as [number, number])
+        { lat: userLocation.lat, lng: userLocation.lng },
+        ...optimizedRoute.map(bin => ({ lat: bin.lat, lng: bin.lng }))
       ]
     : [];
+
+  // Debug logging
+  console.log("🚛 Route Debug:", {
+    userLocation,
+    optimizedRouteLength: optimizedRoute.length,
+    routeCoordinatesLength: routeCoordinates.length,
+    routeCoordinates
+  });
 
   return (
     <DashboardLayout>
@@ -339,6 +527,15 @@ const CollectGarbage = () => {
                 <p className="text-sm text-yellow-300 flex items-center gap-2">
                   <Route className="w-4 h-4" />
                   Found {allDustbins.length} dustbins. Click "Get Best Route" to optimize your collection path!
+                </p>
+              </div>
+            )}
+            {optimizedRoute.length > 0 && (
+              <div className="mt-4 p-3 bg-green-900/50 border border-green-700/50 rounded-lg">
+                <p className="text-sm text-green-300 flex items-center gap-2">
+                  <Route className="w-4 h-4" />
+                  Route calculated with {optimizedRoute.length} stops. Check map for navigation!
+                  {routeCoordinates.length > 0 && ` (${routeCoordinates.length} waypoints)`}
                 </p>
               </div>
             )}
@@ -461,35 +658,9 @@ const CollectGarbage = () => {
                         </Marker>
                       ))}
 
-                      {/* Optimized Route Polyline - Realistic Road Visualization */}
+                      {/* Real Road Navigation using Leaflet Routing Machine */}
                       {routeCoordinates.length > 1 && (
-                        <>
-                          {/* Main road path */}
-                          <Polyline
-                            positions={routeCoordinates}
-                            color="#3b82f6"
-                            weight={6}
-                            opacity={0.9}
-                            smoothFactor={1}
-                          />
-                          {/* Road edge effect for depth */}
-                          <Polyline
-                            positions={routeCoordinates}
-                            color="#1e40af"
-                            weight={8}
-                            opacity={0.3}
-                            smoothFactor={1}
-                          />
-                          {/* Center line */}
-                          <Polyline
-                            positions={routeCoordinates}
-                            color="#60a5fa"
-                            weight={2}
-                            opacity={0.8}
-                            dashArray="10, 10"
-                            smoothFactor={1}
-                          />
-                        </>
+                        <RoutingMachine waypoints={routeCoordinates} />
                       )}
                     </MapContainer>
                   )}
@@ -655,11 +826,11 @@ const CollectGarbage = () => {
                       <li>• Truck icon shows your current location</li>
                       <li>• All dustbins displayed with status colors</li>
                       <li>• Red = Full, Yellow = Mid, Green = Empty</li>
-                      <li>• Blue road shows optimized collection path</li>
-                      <li>• Route visits each dustbin in sequence (A→B→C→D)</li>
-                      <li>• Road curves simulate actual driving paths</li>
+                      <li>• Blue road shows real driving directions</li>
+                      <li>• Route uses actual streets and roads</li>
+                      <li>• Follow real roads for efficient collection</li>
                       <li>• Route skips empty dustbins automatically</li>
-                      <li>• Follow numbered stops for efficient collection</li>
+                      <li>• Follow numbered stops for optimal path</li>
                     </ul>
                   </div>
                 </div>
