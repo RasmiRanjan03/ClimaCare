@@ -10,6 +10,7 @@ import GlassCard from "@/components/GlassCard";
 import { useAppContext } from "@/context/AppContext";
 import { cn } from "@/lib/utils";
 import axios from 'axios';
+import { toast } from 'sonner';
 
 const categories = ['All', 'Plastic', 'Metal', 'Glass', 'Paper', 'Others'];
 
@@ -60,11 +61,11 @@ const Marketplace = () => {
   const fetchMyActivity = async () => {
     try {
       // Fetch Listings
-      const resList = await axios.get(`${API_URL}/api/products/my-listings`);
+      const resList = await axios.get(`${API_URL}/api/products/my-listings`, { withCredentials: true });
       if (resList.data.status === 'success') setMyListings(resList.data.data);
 
       // Fetch Purchases
-      const resPurch = await axios.get(`${API_URL}/api/products/my-purchases`);
+      const resPurch = await axios.get(`${API_URL}/api/products/my-purchases`, { withCredentials: true });
       if (resPurch.data.status === 'success') setMyPurchases(resPurch.data.data);
     } catch (err) {
       console.error("Error fetching activity:", err);
@@ -129,9 +130,7 @@ const Marketplace = () => {
       }
 
       const { data } = await axios.post(`${API_URL}/api/products`, dataToSend, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+        withCredentials: true
       });
 
       if (data.status === 'success') {
@@ -139,9 +138,11 @@ const Marketplace = () => {
         setFormData({ name: '', description: '', price: '', category: 'Plastic', condition: 'Used', image: null });
         fetchProducts();
         fetchMyActivity();
+        toast.success("Listing initialized successfully!");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error creating product:", err);
+      toast.error(err.response?.data?.message || "Failed to initialize listing.");
     } finally {
       setIsSubmitting(false);
     }
