@@ -2,6 +2,7 @@ import { ReactNode, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import ThreeBackground from "@/components/ThreeBackground";
+import Chatbot from "@/components/Chatbot";
 import {
   LayoutDashboard,
   TreePine,
@@ -334,6 +335,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           {children}
         </motion.div>
       </main>
+      
+      {/* Global AI Chatbot */}
+      <Chatbot />
     </div>
   );
 }
