@@ -106,12 +106,12 @@ function DashboardBgCrystal() {
 const navItems = [
   { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { title: "Waste Classification", path: "/waste", icon: Trash2 },
-  { title: "Environment", path: "/environment", icon: TreePine },
-  { title: "Hospitals", path: "/hospital", icon: Building2 },
-  { title: "Carbon Impact", path: "/carbon", icon: Footprints },
   { title: "Dustbin Locator", path: "/dustbin", icon: MapPin },
   { title: "Collect Garbage", path: "/collect", icon: Truck },
   { title: "Marketplace", path: "/marketplace", icon: ShoppingBag },
+  { title: "Carbon Impact", path: "/carbon", icon: Footprints },
+  { title: "Environment", path: "/environment", icon: TreePine },
+  { title: "Hospitals", path: "/hospital", icon: Building2 },
   { title: "Profile", path: "/profile", icon: User },
 ];
 
