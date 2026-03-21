@@ -1,27 +1,14 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  ShoppingBag, 
-  Search, 
-  Plus, 
-  Filter, 
-  Package, 
-  Tag, 
-  Trash2, 
-  CheckCircle,
-  AlertCircle,
-  X,
-  History,
-  TrendingUp,
-  Store,
-  MapPin,
-  Phone,
-  Mail
+  ShoppingBag, Search, Plus, Filter, Package, Tag, Trash2, CheckCircle,
+  AlertCircle, X, History, TrendingUp, Store, MapPin, Phone, Mail, 
+  ArrowRight, Sparkles, LayoutGrid, Heart, Info, ChevronRight, Activity, Globe, Wind
 } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import GlassCard from "@/components/GlassCard";
 import { useAppContext } from "@/context/AppContext";
-
+import { cn } from "@/lib/utils";
 import axios from 'axios';
 
 const categories = ['All', 'Plastic', 'Metal', 'Glass', 'Paper', 'Others'];
@@ -211,191 +198,258 @@ const Marketplace = () => {
 
   return (
     <DashboardLayout>
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-10">
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-3">
-              <ShoppingBag className="w-8 h-8 text-primary" />
-              Marketplace
-            </h1>
-            <p className="text-muted-foreground">Buy and sell recycled products to help the environment</p>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="space-y-2">
+            <motion.div 
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 w-fit"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Eco-Exchange Hub</span>
+            </motion.div>
+            <motion.h1 
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1 }}
+              className="text-3xl sm:text-4xl font-black text-foreground tracking-tight flex items-center gap-4"
+            >
+              Sustainable Marketplace
+            </motion.h1>
+            <motion.p 
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-muted-foreground font-medium max-w-xl"
+            >
+              Revolutionizing waste management through a premium circular economy platform.
+            </motion.p>
           </div>
-          <button 
+          <motion.button 
+            whileHover={{ scale: 1.05, y: -2 }}
+            whileTap={{ scale: 0.95 }}
             onClick={() => setShowAddModal(true)}
-            className="flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-2xl font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
+            className="flex items-center justify-center gap-2 bg-primary text-primary-foreground px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 transition-all border border-primary/10"
           >
-            <Plus className="w-5 h-5" />
-            Sell Item
-          </button>
+            <Plus className="w-4 h-4" />
+            Launch Listing
+          </motion.button>
         </div>
 
-        {/* Stats Row */}
+        {/* Dynamic Stats Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <GlassCard className="flex flex-col gap-2" hover={false}>
-             <div className="p-2 w-fit rounded-lg bg-primary/10 text-primary">
-                <Store className="w-5 h-5" />
-             </div>
-             <div className="text-2xl font-bold">{products.length}</div>
-             <div className="text-sm text-muted-foreground">Items available</div>
-          </GlassCard>
-          <GlassCard className="flex flex-col gap-2" hover={false}>
-             <div className="p-2 w-fit rounded-lg bg-secondary/10 text-secondary">
-                <CheckCircle className="w-5 h-5" />
-             </div>
-             <div className="text-2xl font-bold">{myPurchases.length}</div>
-             <div className="text-sm text-muted-foreground">Your Purchases</div>
-          </GlassCard>
-          <GlassCard className="flex flex-col gap-2" hover={false}>
-             <div className="p-2 w-fit rounded-lg bg-warning/10 text-warning">
-                <TrendingUp className="w-5 h-5" />
-             </div>
-             <div className="text-2xl font-bold">{myListings.length}</div>
-             <div className="text-sm text-muted-foreground">Your Listings</div>
-          </GlassCard>
+          {[
+            { label: "Global Inventory", value: products.length, icon: Store, color: "primary", description: "Units currently in orbit" },
+            { label: "Secured Assets", value: myPurchases.length, icon: CheckCircle, color: "secondary", description: "Your acquired resources" },
+            { label: "Active Nodes", value: myListings.length, icon: TrendingUp, color: "warning", description: "Your market contributions" }
+          ].map((stat, i) => (
+            <GlassCard key={stat.label} className="p-6 relative overflow-hidden group" glowColor={stat.color as any} delay={i * 0.1}>
+              <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                <stat.icon className="w-24 h-24" />
+              </div>
+              <div className="flex items-center gap-4 mb-4">
+                <div className={cn("p-3 rounded-2xl", `bg-${stat.color}/10 text-${stat.color}`)}>
+                  <stat.icon className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{stat.label}</div>
+                  <div className="text-2xl font-black tabular-nums tracking-tighter">{stat.value}</div>
+                </div>
+              </div>
+              <div className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-tighter">{stat.description}</div>
+            </GlassCard>
+          ))}
         </div>
 
-        {/* Tabs and Search */}
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center border-b border-border/50 p-1 bg-muted/30 rounded-xl w-fit">
-            <button 
-              onClick={() => setActiveTab('browse')}
-              className={`px-6 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === 'browse' ? 'bg-primary text-primary-foreground shadow-md' : 'text-muted-foreground hover:text-foreground'}`}
-            >
-              Browse
-            </button>
-            <button 
-              onClick={() => setActiveTab('my-activity')}
-              className={`px-6 py-2 rounded-lg text-sm font-semibold transition-all ${activeTab === 'my-activity' ? 'bg-primary text-primary-foreground shadow-md' : 'text-muted-foreground hover:text-foreground'}`}
-            >
-              My Activity
-            </button>
+        {/* Navigation & Filtering Interface */}
+        <div className="space-y-8">
+          <div className="flex items-center gap-2 p-1.5 bg-muted/20 backdrop-blur-3xl rounded-2xl w-fit border border-white/5 shadow-2xl">
+            {(['browse', 'my-activity'] as const).map((tab) => (
+              <button 
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={cn(
+                  "px-8 py-3 rounded-xl text-xs font-black uppercase tracking-[0.2em] transition-all relative overflow-hidden group",
+                  activeTab === tab 
+                    ? "bg-primary text-primary-foreground shadow-xl shadow-primary/20" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                )}
+              >
+                <span className="relative z-10">{tab.replace('-', ' ')}</span>
+                {activeTab === tab && (
+                  <motion.div layoutId="tab-glow" className="absolute inset-0 bg-gradient-to-r from-primary/0 via-white/20 to-primary/0 animate-shimmer" />
+                )}
+              </button>
+            ))}
           </div>
 
           {activeTab === 'browse' && (
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col lg:flex-row gap-6 p-6 rounded-3xl bg-muted/10 border border-white/5 shadow-inner"
+            >
+              <div className="relative flex-1 group">
+                <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                 <input 
                   type="text" 
-                  placeholder="Search products..."
+                  placeholder="Scan marketplace for resources..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-muted/30 border border-border/50 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+                  className="w-full pl-14 pr-6 py-4 rounded-2xl bg-muted/30 border border-border/50 focus:ring-2 focus:ring-primary/40 outline-none text-sm font-bold tracking-tight transition-all placeholder:uppercase placeholder:text-[10px] placeholder:tracking-[0.2em] shadow-inner"
                 />
               </div>
-              <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar items-center">
+              
+              <div className="flex flex-wrap items-center gap-3">
                 <button 
                   onClick={() => setIsNearbyFilterActive(!isNearbyFilterActive)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 ${isNearbyFilterActive ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105' : 'bg-muted/30 text-muted-foreground hover:bg-muted/50 border border-primary/20'}`}
+                  className={cn(
+                    "px-6 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-3 border shadow-lg hover:y-[-2px]",
+                    isNearbyFilterActive 
+                      ? "bg-secondary border-secondary/20 text-secondary-foreground shadow-secondary/20" 
+                      : "bg-muted/30 border-border/50 text-muted-foreground hover:bg-muted/50"
+                  )}
                 >
-                  <MapPin className={`w-3.5 h-3.5 ${isNearbyFilterActive ? 'animate-pulse' : ''}`} />
-                  Nearby
+                  <MapPin className={cn("w-4 h-4", isNearbyFilterActive && "animate-bounce text-secondary-foreground")} />
+                  Proximity Protocol
                 </button>
                 
-                {isNearbyFilterActive && (
-                  <motion.div 
-                    initial={{ opacity: 0, width: 0 }}
-                    animate={{ opacity: 1, width: 'auto' }}
-                    className="flex items-center gap-3 bg-primary/5 px-4 py-2 rounded-xl border border-primary/10 ml-2"
-                  >
-                    <span className="text-[10px] font-bold text-primary uppercase whitespace-nowrap">Distance: {radius}km</span>
-                    <input 
-                      type="range" 
-                      min="1" 
-                      max="100" 
-                      step="1"
-                      value={radius}
-                      onChange={(e) => setRadius(parseInt(e.target.value))}
-                      className="w-24 sm:w-32 h-1.5 bg-primary/20 rounded-lg appearance-none cursor-pointer accent-primary"
-                    />
-                  </motion.div>
-                )}
+                <AnimatePresence>
+                  {isNearbyFilterActive && (
+                    <motion.div 
+                      initial={{ opacity: 0, scale: 0.9, x: -10 }}
+                      animate={{ opacity: 1, scale: 1, x: 0 }}
+                      exit={{ opacity: 0, scale: 0.9, x: -10 }}
+                      className="flex items-center gap-6 bg-secondary/10 px-6 py-4 rounded-2xl border border-secondary/20 shadow-inner"
+                    >
+                      <div className="flex flex-col">
+                        <span className="text-[8px] font-black text-secondary uppercase tracking-widest">Radius</span>
+                        <span className="text-xs font-black tabular-nums">{radius}km</span>
+                      </div>
+                      <input 
+                        type="range" 
+                        min="1" 
+                        max="100" 
+                        value={radius}
+                        onChange={(e) => setRadius(parseInt(e.target.value))}
+                        className="w-32 h-1.5 bg-secondary/20 rounded-lg appearance-none cursor-pointer accent-secondary"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-                <div className="w-px h-6 bg-border/50 mx-1 hidden sm:block"></div>
-                {categories.map(cat => (
-                  <button 
-                    key={cat}
-                    disabled={isNearbyFilterActive && cat !== 'All'}
-                    onClick={() => {
-                        setFilter(cat);
-                        // If we choose a category, we might want to stay in nearby mode?
-                        // For now let's keep them separate for simplicity or combined.
-                        // Let's allow combining: the backend already returns only 'Available' products.
-                        // Frontend already filters by 'filter' state.
-                    }}
-                    className={`px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${filter === cat ? 'bg-secondary text-secondary-foreground' : 'bg-muted/30 text-muted-foreground hover:bg-muted/50'} ${isNearbyFilterActive && cat !== 'All' ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+                <div className="h-10 w-px bg-border/30 mx-2 hidden lg:block" />
+                
+                <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
+                  {categories.map(cat => (
+                    <button 
+                      key={cat}
+                      disabled={isNearbyFilterActive && cat !== 'All'}
+                      onClick={() => setFilter(cat)}
+                      className={cn(
+                        "px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border",
+                        filter === cat 
+                          ? "bg-primary/20 border-primary/30 text-primary" 
+                          : "bg-muted/20 border-border/30 text-muted-foreground hover:bg-muted/40",
+                        isNearbyFilterActive && cat !== 'All' && "opacity-30 cursor-not-allowed border-dashed"
+                      )}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            </motion.div>
           )}
         </div>
 
-        {/* Products Grid */}
+        {/* Dynamic Products Grid */}
         {activeTab === 'browse' ? (
           loading ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-              <p className="text-muted-foreground font-medium">Fetching available items...</p>
+            <div className="flex flex-col items-center justify-center py-32 gap-6 bg-muted/5 rounded-3xl border border-dashed border-border/20">
+              <div className="relative">
+                <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full animate-pulse" />
+                <Activity className="w-12 h-12 text-primary animate-spin relative z-10" />
+              </div>
+              <div className="text-center">
+                <p className="text-foreground font-black uppercase tracking-[0.2em] text-xs">Synchronizing Inventory</p>
+                <p className="text-muted-foreground text-[10px] font-bold mt-1 uppercase tracking-widest">Accessing decentralized marketplace nodes...</p>
+              </div>
             </div>
           ) : filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {filteredProducts.map((product, i) => (
                 <motion.div
                   key={product._id}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 }}
+                  transition={{ delay: i * 0.05, duration: 0.5 }}
                 >
-                  <GlassCard className="group h-full flex flex-col p-0 overflow-hidden border-border/50" hover={true}>
-                    <div className="aspect-[4/3] bg-muted/30 relative">
+                  <GlassCard className="group h-full flex flex-col p-0 overflow-hidden border-white/5 bg-white/5" hover={true} glowColor={product.category === 'Plastic' ? 'primary' : 'secondary'}>
+                    <div className="aspect-[5/4] bg-muted/10 relative overflow-hidden">
                       {product.image ? (
-                        <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                        <motion.img 
+                          whileHover={{ scale: 1.1 }}
+                          transition={{ duration: 0.6 }}
+                          src={product.image} 
+                          alt={product.name} 
+                          className="w-full h-full object-cover" 
+                        />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/30">
-                          <Package className="w-16 h-16" />
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground/10">
+                          <Package className="w-20 h-20" />
                         </div>
                       )}
-                      <div className="absolute top-3 left-3 flex gap-2">
-                        <span className="px-2 py-1 bg-background/80 backdrop-blur-md rounded-lg text-[10px] font-bold text-primary uppercase tracking-wider border border-primary/20">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      
+                      <div className="absolute top-4 left-4 flex flex-col gap-2">
+                        <span className="px-3 py-1.5 bg-black/60 backdrop-blur-xl rounded-lg text-[9px] font-black text-white uppercase tracking-widest border border-white/10 shadow-2xl">
                           {product.category}
                         </span>
-                        <span className={`px-2 py-1 bg-background/80 backdrop-blur-md rounded-lg text-[10px] font-bold uppercase tracking-wider border ${
-                          product.condition === 'New' ? 'text-green-500 border-green-500/20' : 
-                          product.condition === 'Refurbished' ? 'text-blue-500 border-blue-500/20' : 
-                          'text-orange-500 border-orange-500/20'
-                        }`}>
+                        <div className={cn(
+                          "px-3 py-1.5 bg-black/60 backdrop-blur-xl rounded-lg text-[9px] font-black uppercase tracking-widest border border-white/10 flex items-center gap-2",
+                          product.condition === 'New' ? 'text-secondary' : 'text-warning'
+                        )}>
+                          <div className={cn("w-1 h-1 rounded-full animate-pulse", product.condition === 'New' ? 'bg-secondary' : 'bg-warning')} />
                           {product.condition}
-                        </span>
+                        </div>
+                      </div>
+                      
+                      <div className="absolute bottom-4 right-4 flex flex-col items-end">
+                         <div className="text-[10px] font-black text-white/50 uppercase tracking-[0.2em] mb-1">Exchange Value</div>
+                         <div className="text-2xl font-black text-white tabular-nums tracking-tighter drop-shadow-2xl">₹{product.price}</div>
                       </div>
                     </div>
-                    <div className="p-4 flex-1 flex flex-col">
-                      <div className="flex justify-between items-start mb-2 gap-2">
-                        <h3 className="font-bold text-foreground line-clamp-1">{product.name}</h3>
-                        <div className="text-lg font-bold text-primary">₹{product.price}</div>
-                      </div>
-                      <p className="text-xs text-muted-foreground mb-4 line-clamp-2 flex-1">
+
+                    <div className="p-6 flex-1 flex flex-col">
+                      <h3 className="text-sm font-black text-foreground uppercase tracking-widest mb-2 group-hover:text-primary transition-colors line-clamp-1">{product.name}</h3>
+                      <p className="text-[10px] font-bold text-muted-foreground leading-relaxed mb-6 line-clamp-2 italic opacity-60">
                         {product.description}
                       </p>
-                      <div className="flex items-center justify-between mt-auto pt-4 border-t border-border/30">
-                        <div className="flex items-center gap-2">
-                           <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold text-primary italic">
-                              {product.seller?.name?.charAt(0) || 'S'}
+                      
+                      <div className="mt-auto pt-6 border-t border-white/5 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                           <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-[10px] font-black text-primary border border-primary/20">
+                              {product.seller?.name?.charAt(0) || 'U'}
                            </div>
-                           <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-tight">
-                              {product.seller?.name || 'Seller'}
-                           </span>
+                           <div className="flex flex-col">
+                              <span className="text-[9px] font-black text-foreground uppercase tracking-tighter">
+                                 {product.seller?.name || 'Authorized Seller'}
+                              </span>
+                              <span className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-[0.1em]">Identity Verified</span>
+                           </div>
                         </div>
-                        <button 
+                        <motion.button 
+                          whileHover={{ scale: 1.1, x: 5 }}
+                          whileTap={{ scale: 0.9 }}
                           onClick={() => handleBuyProduct(product._id)}
                           disabled={loadingContact}
-                          className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
+                          className="p-2.5 bg-white/5 hover:bg-primary hover:text-primary-foreground rounded-xl transition-all border border-white/10 text-muted-foreground"
                         >
-                          {loadingContact ? 'Loading...' : 'View Contact'}
-                        </button>
+                          <ChevronRight className="w-4 h-4" />
+                        </motion.button>
                       </div>
                     </div>
                   </GlassCard>
@@ -403,76 +457,110 @@ const Marketplace = () => {
               ))}
             </div>
           ) : (
-            <div className="text-center py-20 bg-muted/10 rounded-3xl border-2 border-dashed border-border/50">
-              <Package className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-              <h3 className="text-lg font-bold text-foreground opacity-50">No products found</h3>
-              <p className="text-muted-foreground text-sm">Be the first one to list an item in this category!</p>
+            <div className="text-center py-32 bg-muted/5 rounded-[40px] border-2 border-dashed border-border/10 relative overflow-hidden group">
+              <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Package className="w-20 h-20 text-muted-foreground/10 mx-auto mb-6 scale-90 group-hover:scale-110 transition-transform duration-500" />
+              <h3 className="text-xl font-black text-foreground opacity-50 uppercase tracking-[0.2em]">Inventory Depleted</h3>
+              <p className="text-muted-foreground text-[10px] font-black uppercase tracking-widest mt-2 max-w-xs mx-auto">No resources match your current search parameters. Initialize new listing protocol?</p>
+              <button 
+                onClick={() => setShowAddModal(true)}
+                className="mt-8 text-[10px] font-black text-primary border-b border-primary/30 uppercase tracking-[0.3em] hover:tracking-[0.5em] transition-all"
+              >
+                Create Listing
+              </button>
             </div>
           )
         ) : (
-          /* My Activity Content */
-          <div className="grid lg:grid-cols-2 gap-8">
-            {/* My Listings */}
-            <div className="flex flex-col gap-4">
-               <h3 className="text-xl font-bold flex items-center gap-2">
-                  <Tag className="w-5 h-5 text-warning" />
-                  Your Listings
-               </h3>
-               <div className="flex flex-col gap-3">
+          /* Advanced Activity View */
+          <div className="grid lg:grid-cols-2 gap-10">
+            {/* My Listings Node */}
+            <div className="space-y-6">
+               <div className="flex items-center justify-between px-2">
+                 <h3 className="text-sm font-black uppercase tracking-[0.3em] flex items-center gap-3">
+                    <Activity className="w-4 h-4 text-warning" />
+                    Market Nodes
+                 </h3>
+                 <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">{myListings.length} Active</span>
+               </div>
+               <div className="space-y-4">
                   {myListings.length > 0 ? (
-                    myListings.map(p => (
-                      <GlassCard key={p._id} className="p-4 flex items-center justify-between border-border/30" hover={false}>
-                        <div className="flex items-center gap-4">
-                           <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center">
-                              <Package className="w-6 h-6 text-muted-foreground/50" />
-                           </div>
-                           <div>
-                              <div className="font-bold text-sm">{p.name}</div>
-                              <div className="text-xs text-muted-foreground">₹{p.price} • {p.status}</div>
-                           </div>
-                        </div>
-                        {p.status === 'Available' && (
-                          <div className="flex items-center gap-2">
-                             <div className="px-2 py-1 bg-green-500/10 text-green-500 rounded text-[10px] font-bold">LIVE</div>
+                    myListings.map((p, i) => (
+                      <motion.div 
+                        key={p._id} 
+                        initial={{ opacity: 0, x: -20 }} 
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.1 }}
+                      >
+                        <GlassCard className="p-5 flex items-center justify-between border-white/5 bg-white/5 group" hover={true} glowColor="warning">
+                          <div className="flex items-center gap-5">
+                             <div className="w-14 h-14 rounded-2xl bg-warning/10 flex items-center justify-center border border-warning/20 shadow-inner group-hover:bg-warning group-hover:text-white transition-all">
+                                <Package className="w-6 h-6 text-warning group-hover:text-white" />
+                             </div>
+                             <div>
+                                <div className="text-xs font-black text-foreground uppercase tracking-widest mb-1">{p.name}</div>
+                                <div className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-2">
+                                   <span className="text-warning">₹{p.price}</span>
+                                   <div className="w-1 h-1 rounded-full bg-border" />
+                                   <span className="opacity-50 tracking-tighter">{p.category}</span>
+                                </div>
+                             </div>
                           </div>
-                        )}
-                        {p.status === 'Sold' && (
-                           <div className="px-2 py-1 bg-secondary/10 text-secondary rounded text-[10px] font-bold">SOLD</div>
-                        )}
-                      </GlassCard>
+                          <div className={cn(
+                            "px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest border transition-all",
+                            p.status === 'Available' ? 'bg-secondary/10 border-secondary/20 text-secondary' : 'bg-muted/10 border-border/20 text-muted-foreground'
+                          )}>
+                             {p.status}
+                          </div>
+                        </GlassCard>
+                      </motion.div>
                     ))
                   ) : (
-                    <div className="p-8 text-center bg-muted/10 rounded-2xl border border-dashed border-border/50">
-                      <p className="text-xs text-muted-foreground">You haven't listed anything yet.</p>
+                    <div className="p-12 text-center bg-muted/5 rounded-[30px] border border-dashed border-border/10">
+                      <p className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.2em]">Node Inactive: No Listings Detected</p>
                     </div>
                   )}
                </div>
             </div>
 
-            {/* My Purchases */}
-            <div className="flex flex-col gap-4">
-               <h3 className="text-xl font-bold flex items-center gap-2">
-                  <History className="w-5 h-5 text-secondary" />
-                  Recent Purchases
-               </h3>
-               <div className="flex flex-col gap-3">
+            {/* Acquisition History */}
+            <div className="space-y-6">
+               <div className="flex items-center justify-between px-2">
+                 <h3 className="text-sm font-black uppercase tracking-[0.3em] flex items-center gap-3">
+                    <History className="w-4 h-4 text-secondary" />
+                    Asset Log
+                 </h3>
+                 <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">{myPurchases.length} Transactions</span>
+               </div>
+               <div className="space-y-4">
                   {myPurchases.length > 0 ? (
-                    myPurchases.map(p => (
-                      <GlassCard key={p._id} className="p-4 flex items-center justify-between border-border/30" hover={false}>
-                        <div className="flex items-center gap-4">
-                           <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center">
-                              <CheckCircle className="w-6 h-6 text-secondary" />
-                           </div>
-                           <div>
-                              <div className="font-bold text-sm">{p.name}</div>
-                              <div className="text-xs text-muted-foreground">₹{p.price} • Bought from {p.seller?.name || 'Seller'}</div>
-                           </div>
-                        </div>
-                      </GlassCard>
+                    myPurchases.map((p, i) => (
+                      <motion.div 
+                        key={p._id} 
+                        initial={{ opacity: 0, x: 20 }} 
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.1 }}
+                      >
+                        <GlassCard className="p-5 flex items-center justify-between border-white/5 bg-white/5 group" hover={true} glowColor="secondary">
+                          <div className="flex items-center gap-5">
+                             <div className="w-14 h-14 rounded-2xl bg-secondary/10 flex items-center justify-center border border-secondary/20 shadow-inner group-hover:bg-secondary group-hover:text-white transition-all">
+                                <CheckCircle className="w-6 h-6 text-secondary group-hover:text-white" />
+                             </div>
+                             <div>
+                                <div className="text-xs font-black text-foreground uppercase tracking-widest mb-1">{p.name}</div>
+                                <div className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-2">
+                                   <span className="text-secondary">₹{p.price}</span>
+                                   <div className="w-1 h-1 rounded-full bg-border" />
+                                   <span className="opacity-50">Authorized: {p.seller?.name || 'Global User'}</span>
+                                </div>
+                             </div>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-muted-foreground/20 group-hover:text-secondary group-hover:translate-x-1 transition-all" />
+                        </GlassCard>
+                      </motion.div>
                     ))
                   ) : (
-                    <div className="p-8 text-center bg-muted/10 rounded-2xl border border-dashed border-border/50">
-                      <p className="text-xs text-muted-foreground">No purchases yet. Start shopping!</p>
+                    <div className="p-12 text-center bg-muted/5 rounded-[30px] border border-dashed border-border/10">
+                      <p className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-[0.2em]">Transaction History Offline</p>
                     </div>
                   )}
                </div>
@@ -480,267 +568,264 @@ const Marketplace = () => {
           </div>
         )}
 
-        {/* Add Product Modal */}
+        {/* Premium Add Product Modal */}
         <AnimatePresence>
           {showAddModal && (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
               <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setShowAddModal(false)}
-                className="absolute inset-0 bg-background/80 backdrop-blur-md"
+                className="absolute inset-0 bg-black/80 backdrop-blur-2xl"
               />
-              <motion.div
+              <motion.div 
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                className="relative w-full max-w-xl bg-card border border-border rounded-3xl overflow-hidden shadow-2xl"
+                className="relative w-full max-w-2xl"
               >
-                <div className="p-6 border-b border-border/50 flex items-center justify-between bg-primary/5">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-primary/20 rounded-xl text-primary">
-                      <ShoppingBag className="w-5 h-5" />
+                <GlassCard className="p-8 sm:p-10 overflow-hidden border-white/10 bg-white/5 shadow-[0_0_100px_rgba(0,0,0,0.5)]" glowColor="primary">
+                  <div className="flex items-center justify-between mb-10">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-primary">
+                        <ShoppingBag className="w-5 h-5" />
+                        <span className="text-[10px] font-black uppercase tracking-[0.3em]">Market Protocol</span>
+                      </div>
+                      <h2 className="text-3xl font-black text-white tracking-tight uppercase">Launch Asset</h2>
                     </div>
-                    <h2 className="text-xl font-bold">List Recycled Product</h2>
-                  </div>
-                  <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-muted rounded-full transition-colors">
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <form onSubmit={handleCreateProduct} className="p-6 flex flex-col gap-4">
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Product Name</label>
-                      <input 
-                        type="text" 
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData({...formData, name: e.target.value})}
-                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                        placeholder="e.g. Recycled Glass Vase"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Price (₹)</label>
-                      <input 
-                        type="number" 
-                        required
-                        value={formData.price}
-                        onChange={(e) => setFormData({...formData, price: e.target.value})}
-                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                        placeholder="0.00"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Category</label>
-                      <select 
-                        value={formData.category}
-                        onChange={(e) => setFormData({...formData, category: e.target.value})}
-                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                      >
-                        {categories.filter(c => c !== 'All').map(c => (
-                          <option key={c} value={c}>{c}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Condition</label>
-                      <select 
-                        value={formData.condition}
-                        onChange={(e) => setFormData({...formData, condition: e.target.value})}
-                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                      >
-                        <option value="New">New</option>
-                        <option value="Used">Used</option>
-                        <option value="Refurbished">Refurbished</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Description</label>
-                    <textarea 
-                      required
-                      value={formData.description}
-                      onChange={(e) => setFormData({...formData, description: e.target.value})}
-                      className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[100px] resize-none"
-                      placeholder="Describe the product and its recycled content..."
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Product Image</label>
-                    <div className="relative group/file">
-                      <input 
-                        type="file" 
-                        accept="image/*"
-                        required
-                        onChange={(e) => setFormData({...formData, image: e.target.files?.[0] || null})}
-                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider ml-1">Listing Location</label>
-                    <div className="flex items-center gap-2 bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm text-muted-foreground">
-                      <MapPin className="w-4 h-4 text-primary" />
-                      {userLocation ? (
-                        <span>{userLocation.lat.toFixed(4)}, {userLocation.lng.toFixed(4)} (Current Location)</span>
-                      ) : (
-                        <span>Detecting location...</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex gap-4">
-                    <button 
-                      type="button"
+                    <motion.button 
+                      whileHover={{ rotate: 90, scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
                       onClick={() => setShowAddModal(false)}
-                      className="flex-1 py-4 px-6 rounded-2xl font-bold bg-muted/50 text-foreground hover:bg-muted transition-colors"
+                      className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-colors border border-white/10"
                     >
-                      Cancel
-                    </button>
-                    <button 
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="flex-1 py-4 px-6 rounded-2xl font-bold bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
-                    >
-                      {isSubmitting ? (
-                        <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"></div>
-                      ) : (
-                        <>
-                          <Tag className="w-5 h-5" />
-                          List Product
-                        </>
-                      )}
-                    </button>
+                      <X className="w-6 h-6 text-white/50" />
+                    </motion.button>
                   </div>
-                </form>
+
+                  <form onSubmit={handleCreateProduct} className="space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                          <Package className="w-3 h-3" /> Asset Name
+                        </label>
+                        <input 
+                          required
+                          type="text" 
+                          placeholder="Ex: Refined Plastic Pellets"
+                          value={formData.name}
+                          onChange={(e) => setFormData({...formData, name: e.target.value})}
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-white placeholder:text-white/20 focus:ring-2 focus:ring-primary/40 outline-none transition-all"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                          <Tag className="w-3 h-3" /> Classification
+                        </label>
+                        <select 
+                          value={formData.category}
+                          onChange={(e) => setFormData({...formData, category: e.target.value})}
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-white focus:ring-2 focus:ring-primary/40 outline-none transition-all appearance-none cursor-pointer"
+                        >
+                          {categories.filter(c => c !== 'All').map(cat => (
+                            <option key={cat} value={cat} className="bg-background text-foreground">{cat}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                           Exchange Value (₹)
+                        </label>
+                        <input 
+                          required
+                          type="number" 
+                          placeholder="0.00"
+                          value={formData.price}
+                          onChange={(e) => setFormData({...formData, price: e.target.value})}
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-white placeholder:text-white/20 focus:ring-2 focus:ring-primary/40 outline-none transition-all tabular-nums"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                           Asset Condition
+                        </label>
+                        <div className="flex gap-2 p-1 bg-white/5 rounded-2xl border border-white/10">
+                          {['New', 'Refurbished', 'Used'].map((cond) => (
+                            <button
+                              key={cond}
+                              type="button"
+                              onClick={() => setFormData({...formData, condition: cond})}
+                              className={cn(
+                                "flex-1 py-3 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all",
+                                formData.condition === cond ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "text-muted-foreground hover:bg-white/5"
+                              )}
+                            >
+                              {cond}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-2 md:col-span-2">
+                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                          Technical Specifications
+                        </label>
+                        <textarea 
+                          required
+                          rows={4}
+                          placeholder="Describe the material quality and environmental impact..."
+                          value={formData.description}
+                          onChange={(e) => setFormData({...formData, description: e.target.value})}
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-white placeholder:text-white/20 focus:ring-2 focus:ring-primary/40 outline-none transition-all resize-none"
+                        />
+                      </div>
+
+                      <div className="space-y-2 md:col-span-2">
+                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                          <Package className="w-3 h-3" /> Asset Visualization (Image)
+                        </label>
+                        <div className="relative group/file">
+                          <input 
+                            type="file" 
+                            accept="image/*"
+                            onChange={(e) => setFormData({...formData, image: e.target.files?.[0] || null})}
+                            className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-white focus:ring-2 focus:ring-primary/40 outline-none transition-all file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-primary/20 file:text-primary hover:file:bg-primary/30 file:uppercase file:tracking-widest"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-2 md:col-span-2">
+                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                          <MapPin className="w-3 h-3" /> Logistics Node
+                        </label>
+                        <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-6 py-4">
+                           <Globe className="w-4 h-4 text-primary animate-pulse" />
+                           <span className="text-xs font-bold text-white/70 uppercase tracking-widest">
+                             {userLocation ? `${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}` : 'Detecting Uplink...'}
+                           </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-4 pt-4">
+                      <button 
+                        type="button"
+                        onClick={() => setShowAddModal(false)}
+                        className="flex-1 py-5 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] text-white/40 hover:text-white hover:bg-white/5 transition-all border border-transparent hover:border-white/10"
+                      >
+                        Abort
+                      </button>
+                      <button 
+                         type="submit"
+                         disabled={isSubmitting}
+                         className="flex-[2] bg-primary text-primary-foreground py-5 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                      >
+                        {isSubmitting ? <Activity className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                        Initialize Listing
+                      </button>
+                    </div>
+                  </form>
+                </GlassCard>
               </motion.div>
             </div>
           )}
         </AnimatePresence>
 
-        {/* Seller Contact Modal */}
+        {/* Premium Contact Seller Modal */}
         <AnimatePresence>
           {showContactModal && sellerContact && (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
               <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setShowContactModal(false)}
-                className="absolute inset-0 bg-background/80 backdrop-blur-md"
+                className="absolute inset-0 bg-black/90 backdrop-blur-3xl"
               />
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9, y: 30 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                className="relative w-full max-w-md bg-card border border-border rounded-3xl overflow-hidden shadow-2xl"
+                exit={{ opacity: 0, scale: 0.9, y: 30 }}
+                className="relative w-full max-w-lg"
               >
-                <div className="p-6 border-b border-border/50 flex items-center justify-between bg-primary/5">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-primary/20 rounded-xl text-primary">
-                      <Phone className="w-5 h-5" />
-                    </div>
-                    <h2 className="text-xl font-bold">Seller Contact Details</h2>
-                  </div>
-                  <button onClick={() => setShowContactModal(false)} className="p-2 hover:bg-muted rounded-full transition-colors">
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="p-6 flex flex-col gap-6">
-                  {selectedProduct && (
-                    <div className="bg-muted/30 rounded-xl p-4">
-                      <h3 className="font-bold text-sm text-muted-foreground mb-2">Product Details</h3>
-                      <div className="space-y-1">
-                        <div className="font-semibold">{selectedProduct.name}</div>
-                        <div className="text-lg font-bold text-primary">₹{selectedProduct.price}</div>
-                        <div className="text-sm text-muted-foreground">{selectedProduct.description}</div>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="space-y-4">
-                    <h3 className="font-bold text-sm text-muted-foreground">Contact Information</h3>
-                    
-                    <div className="flex items-center gap-3 bg-muted/30 rounded-xl p-4">
-                      <div className="p-2 bg-primary/10 rounded-lg text-primary">
-                        <Store className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="font-semibold">{sellerContact.name}</div>
-                        <div className="text-sm text-muted-foreground">Seller</div>
-                      </div>
-                    </div>
-
-                    {sellerContact.mobile && (
-                      <div className="flex items-center gap-3 bg-muted/30 rounded-xl p-4">
-                        <div className="p-2 bg-green-500/10 rounded-lg text-green-500">
-                          <Phone className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <div className="font-semibold">{sellerContact.mobile}</div>
-                          <div className="text-sm text-muted-foreground">Mobile Number</div>
-                        </div>
-                        <button
-                          onClick={() => navigator.clipboard.writeText(sellerContact.mobile)}
-                          className="ml-auto px-3 py-1 bg-green-500/10 text-green-500 rounded-lg text-xs font-medium hover:bg-green-500/20 transition-colors"
-                        >
-                          Copy
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="flex items-center gap-3 bg-muted/30 rounded-xl p-4">
-                      <div className="p-2 bg-blue-500/10 rounded-lg text-blue-500">
-                        <Mail className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="font-semibold">{sellerContact.email}</div>
-                        <div className="text-sm text-muted-foreground">Email Address</div>
-                      </div>
-                      <button
-                        onClick={() => navigator.clipboard.writeText(sellerContact.email)}
-                        className="ml-auto px-3 py-1 bg-blue-500/10 text-blue-500 rounded-lg text-xs font-medium hover:bg-blue-500/20 transition-colors"
-                      >
-                        Copy
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
-                    <div className="flex items-start gap-3">
-                      <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
-                      <div className="text-sm text-yellow-800">
-                        <div className="font-semibold mb-1">Contact the seller directly</div>
-                        <div>Use the contact details above to reach out to the seller about this product.</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-4">
-                    <button 
+                <GlassCard className="p-10 border-white/10 bg-white/5 overflow-hidden" glowColor="secondary">
+                  <div className="absolute top-0 right-0 p-8">
+                    <motion.button 
+                      whileHover={{ rotate: 90 }}
                       onClick={() => setShowContactModal(false)}
-                      className="flex-1 py-4 px-6 rounded-2xl font-bold bg-muted/50 text-foreground hover:bg-muted transition-colors"
+                      className="text-white/20 hover:text-white transition-colors"
                     >
-                      Close
-                    </button>
-                    <button 
-                      onClick={handleConfirmPurchase}
-                      className="flex-1 py-4 px-6 rounded-2xl font-bold bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity"
-                    >
-                      Mark as Purchased
-                    </button>
+                      <X className="w-8 h-8" />
+                    </motion.button>
                   </div>
-                </div>
+
+                  <div className="flex flex-col items-center text-center">
+                    <div className="relative mb-8">
+                      <div className="absolute inset-0 bg-secondary/20 blur-2xl rounded-full scale-150 animate-pulse" />
+                      <div className="w-24 h-24 rounded-[40px] bg-secondary/10 flex items-center justify-center border border-secondary/20 relative z-10 shadow-2xl">
+                         <Store className="w-10 h-10 text-secondary" />
+                      </div>
+                      <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-black rounded-full flex items-center justify-center border-2 border-background z-20">
+                         <CheckCircle className="w-4 h-4 text-secondary" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 mb-10">
+                       <h2 className="text-2xl font-black text-white uppercase tracking-widest">{sellerContact.name}</h2>
+                       <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mb-4">Verified Exchange Partner</p>
+                       <div className="flex items-center gap-2 justify-center px-4 py-2 bg-secondary/10 rounded-full border border-secondary/20 w-fit mx-auto">
+                          <div className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+                          <span className="text-[9px] font-black text-secondary uppercase tracking-widest">Active Connection</span>
+                       </div>
+                    </div>
+
+                    <div className="w-full space-y-4 mb-10">
+                       <div className="flex items-center gap-4 p-5 bg-white/5 rounded-3xl border border-white/5 group hover:bg-white/10 transition-colors">
+                          <div className="p-3 bg-secondary/10 rounded-2xl text-secondary group-hover:bg-secondary group-hover:text-white transition-all shadow-inner">
+                             <Phone className="w-5 h-5" />
+                          </div>
+                          <div className="text-left">
+                             <div className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Tele-Protocol</div>
+                             <div className="text-sm font-black text-white tracking-widest">{sellerContact.mobile || 'NODE_NOT_FOUND'}</div>
+                          </div>
+                       </div>
+                       <div className="flex items-center gap-4 p-5 bg-white/5 rounded-3xl border border-white/5 group hover:bg-white/10 transition-colors">
+                          <div className="p-3 bg-secondary/10 rounded-2xl text-secondary group-hover:bg-secondary group-hover:text-white transition-all shadow-inner">
+                             <Mail className="w-5 h-5" />
+                          </div>
+                          <div className="text-left">
+                             <div className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1">Ether-Mail</div>
+                             <div className="text-sm font-black text-white tracking-tight italic opacity-80">{sellerContact.email}</div>
+                          </div>
+                       </div>
+                    </div>
+
+                    <div className="flex items-center gap-4 p-4 bg-warning/5 rounded-2xl border border-warning/10 text-left">
+                       <AlertCircle className="w-5 h-5 text-warning shrink-0" />
+                       <p className="text-[9px] font-bold text-warning leading-relaxed uppercase tracking-tighter">Secure connection established. Please follow exchange protocols for resource acquisition.</p>
+                    </div>
+
+                    <div className="flex gap-4 w-full mt-10">
+                       <motion.button 
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => setShowContactModal(false)}
+                        className="flex-1 py-5 bg-white/5 hover:bg-white/10 rounded-3xl text-[10px] font-black uppercase tracking-[0.3em] text-white border border-white/10 transition-all"
+                      >
+                         Abort
+                      </motion.button>
+                      <motion.button 
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={handleConfirmPurchase}
+                        className="flex-[2] py-5 bg-primary text-primary-foreground rounded-3xl text-[10px] font-black uppercase tracking-[0.3em] shadow-xl shadow-primary/20 transition-all"
+                      >
+                         Finalize Exchange
+                      </motion.button>
+                    </div>
+                  </div>
+                </GlassCard>
               </motion.div>
             </div>
           )}

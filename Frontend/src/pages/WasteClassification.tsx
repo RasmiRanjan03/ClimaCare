@@ -103,9 +103,26 @@ const WasteClassification = () => {
 
   return (
     <DashboardLayout>
-      <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">AI Waste Classification</h1>
-        <p className="text-muted-foreground">Upload or take a photo to identify waste type and disposal instructions.</p>
+      <div className="mb-10">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="inline-flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-primary/10 border border-primary/20 text-[10px] font-black uppercase tracking-[0.4em] text-primary mb-6 shadow-2xl shadow-primary/20"
+        >
+          <Activity className="w-4 h-4 animate-pulse" />
+          Neural Material Analysis Protocol
+        </motion.div>
+        
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-2">
+            <h1 className="text-5xl font-black text-foreground uppercase tracking-tight italic">
+              WASTE <span className="text-gradient-primary">IDENTIFIER</span>
+            </h1>
+            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.2em] opacity-70">
+              Deploying computer vision for automated material categorization and optimization.
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">
@@ -238,51 +255,62 @@ const WasteClassification = () => {
                     : result.category.id === "organic"   ? "secondary"
                     : "warning"
                   }
-                  className="p-6"
+                  className="p-8 border-white/10"
                 >
-                  <h3 className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-4">
-                    AI Classification
-                  </h3>
+                  <div className="flex items-center gap-3 text-primary mb-6">
+                    <div className="p-2 bg-primary/10 rounded-xl border border-primary/20">
+                      <Cpu className="w-4 h-4" />
+                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Analysis Complete</span>
+                  </div>
 
-                  <div className="flex items-center justify-between mb-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
                     {/* Category */}
-                    <div className="flex items-center gap-3">
-                      <div className="p-3 rounded-xl" style={{ backgroundColor: `${result.category.color}20` }}>
-                        <result.category.icon className="w-6 h-6" style={{ color: result.category.color }} />
+                    <div className="flex items-center gap-4">
+                      <div className="p-4 rounded-2xl bg-white/5 border border-white/10 shadow-inner group-hover:scale-110 transition-transform duration-500">
+                        <result.category.icon className="w-8 h-8" style={{ color: result.category.color }} />
                       </div>
                       <div>
-                        <div className="text-xl font-bold" style={{ color: result.category.color }}>
+                        <div className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] mb-1">Material ID</div>
+                        <div className="text-3xl font-black uppercase tracking-tight italic" style={{ color: result.category.color }}>
                           {result.wasteType}
                         </div>
-                        <div className="text-xs text-muted-foreground">Waste Type</div>
                       </div>
                     </div>
 
                     {/* Recommended bin badge */}
                     <div
-                      className="flex flex-col items-center justify-center px-4 py-2 rounded-xl border text-sm font-semibold"
+                      className="flex flex-col items-center justify-center px-6 py-4 rounded-2xl border-2 shadow-2xl transition-all hover:scale-105"
                       style={{
-                        borderColor: `${binColors[result.recommendedBin] ?? "#6b7280"}40`,
-                        backgroundColor: `${binColors[result.recommendedBin] ?? "#6b7280"}15`,
+                        borderColor: `${binColors[result.recommendedBin] ?? "#6b7280"}30`,
+                        backgroundColor: `${binColors[result.recommendedBin] ?? "#6b7280"}10`,
                         color: binColors[result.recommendedBin] ?? "#6b7280",
+                        boxShadow: `0 0 30px ${binColors[result.recommendedBin] ?? "#6b7280"}15`
                       }}
                     >
-                      <Trash2 className="w-4 h-4 mb-1" />
-                      {result.recommendedBin} Bin
+                      <Trash2 className="w-5 h-5 mb-2" />
+                      <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-70 mb-0.5">Disposal Node</span>
+                      <span className="text-lg font-black uppercase">{result.recommendedBin} Bin</span>
                     </div>
                   </div>
 
                   {/* Disposal steps */}
-                  <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
-                    <h4 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                      <Info className="w-4 h-4 text-primary" />
-                      Disposal Instructions
+                  <div className="p-6 rounded-[2rem] bg-white/5 border border-white/10 relative overflow-hidden group/steps">
+                    <div className="absolute top-0 right-0 p-6 opacity-5 group-hover/steps:scale-125 transition-transform duration-700">
+                      <CheckCircle2 className="w-24 h-24 text-primary" />
+                    </div>
+                    
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary mb-5 flex items-center gap-3">
+                      <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                      Protocol Steps
                     </h4>
-                    <div className="space-y-2">
+                    <div className="space-y-4 relative z-10">
                       {result.disposalSteps.map((step: string, i: number) => (
-                        <div key={i} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                          <p className="text-sm text-muted-foreground">{step}</p>
+                        <div key={i} className="flex items-start gap-4 group/step">
+                          <div className="mt-1 w-5 h-5 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-black text-primary group-hover/step:bg-primary group-hover/step:text-primary-foreground transition-all">
+                            {i + 1}
+                          </div>
+                          <p className="text-[13px] font-bold text-muted-foreground leading-relaxed group-hover/step:text-foreground transition-colors uppercase tracking-tight">{step}</p>
                         </div>
                       ))}
                     </div>
@@ -291,27 +319,27 @@ const WasteClassification = () => {
 
                 {/* Decomposition method card */}
                 {result.decompositionMethod && (
-                  <GlassCard className="p-6" hover={false}>
-                    <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                      <FlaskConical className="w-4 h-4 text-primary" />
-                      Decomposition Method
-                    </h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
+                  <GlassCard className="p-8 border-white/5" hover={false}>
+                    <div className="flex items-center gap-3 text-primary mb-4">
+                      <FlaskConical className="w-4 h-4" />
+                      <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Chemical Breakdown</span>
+                    </div>
+                    <p className="text-[13px] font-bold text-muted-foreground leading-relaxed uppercase tracking-tight">
                       {result.decompositionMethod}
                     </p>
                   </GlassCard>
                 )}
 
                 {/* Why it matters */}
-                <GlassCard className="p-6" hover={false}>
-                  <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-warning" />
-                    Why it matters?
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                <GlassCard className="p-8 border-white/5 bg-warning/5" hover={false}>
+                  <div className="flex items-center gap-3 text-warning mb-4">
+                    <AlertCircle className="w-4 h-4" />
+                    <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Planetary Impact</span>
+                  </div>
+                  <p className="text-[13px] font-bold text-muted-foreground leading-relaxed uppercase tracking-tight">
                     Proper waste classification reduces landfill overflow by up to 60%. Disposing of{" "}
-                    <strong>{result.wasteType.toLowerCase()}</strong> waste correctly reduces methane
-                    emissions and supports the circular economy.
+                    <span className="text-foreground">{result.wasteType.toLowerCase()}</span> waste correctly reduces methane
+                    emissions and supports the global circular economy protocol.
                   </p>
                 </GlassCard>
               </motion.div>
@@ -320,14 +348,15 @@ const WasteClassification = () => {
                 key="placeholder"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="h-full flex flex-col items-center justify-center text-center p-12 glass rounded-3xl opacity-50 border border-dashed border-border"
+                className="h-full min-h-[500px] flex flex-col items-center justify-center text-center p-12 bg-white/5 border border-dashed border-white/10 rounded-[3rem] group"
               >
-                <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-                  <Activity className="w-8 h-8 text-muted-foreground" />
+                <div className="w-24 h-24 rounded-[2rem] bg-white/5 flex items-center justify-center mb-8 relative">
+                  <Activity className="w-10 h-10 text-muted-foreground opacity-30 group-hover:text-primary group-hover:opacity-100 transition-all duration-700" />
+                  <div className="absolute inset-0 border border-primary/20 rounded-[2rem] animate-[spin_10s_linear_infinite]" />
                 </div>
-                <h3 className="text-lg font-medium text-muted-foreground">Awaiting Analysis</h3>
-                <p className="text-sm text-muted-foreground max-w-[200px]">
-                  Upload an image to see detailed AI insights and disposal tips.
+                <h3 className="text-[14px] font-black text-foreground uppercase tracking-[0.4em] mb-3">Awaiting Uplink</h3>
+                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] max-w-[240px] opacity-60">
+                  Transmit visual data to initialize neural classification grid.
                 </p>
               </motion.div>
             )}

@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import { useAppContext } from "@/context/AppContext";
 import { getCurrentPosition } from "@/lib/geolocation";
-import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Plus, Navigation, X, Info, Edit2, Save, AlertCircle, Trash2 } from "lucide-react";
+import { MapPin, Plus, Navigation, X, Info, Edit2, Trash2, Filter, Activity } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import GlassCard from "@/components/GlassCard";
+import { cn } from "@/lib/utils";
 
+// Fix Leaflet marker icons
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
@@ -48,8 +50,6 @@ const emptyDustbinIcon = new L.Icon({
   iconSize: [40, 40],
   iconAnchor: [20, 40],
   popupAnchor: [0, -40],
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  shadowSize: [41, 41],
 });
 
 const midDustbinIcon = new L.Icon({
@@ -57,8 +57,6 @@ const midDustbinIcon = new L.Icon({
   iconSize: [40, 40],
   iconAnchor: [20, 40],
   popupAnchor: [0, -40],
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  shadowSize: [41, 41],
 });
 
 const fullDustbinIcon = new L.Icon({
@@ -66,30 +64,25 @@ const fullDustbinIcon = new L.Icon({
   iconSize: [40, 40],
   iconAnchor: [20, 40],
   popupAnchor: [0, -40],
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  shadowSize: [41, 41],
 });
 
 const dustbinIcon = new L.Icon({
-  iconUrl: "/dustbin.svg",
-  iconSize: [40, 40],
-  iconAnchor: [20, 40],
-  popupAnchor: [0, -40],
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  shadowSize: [41, 41],
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
 });
 
 const userLocationSvg = encodeURIComponent(`
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50" width="40" height="50">
-    <path d="M20 0 C9 0 0 9 0 20 C0 34 20 50 20 50 C20 50 40 34 40 20 C40 9 31 0 20 0Z" fill="#dc2626" stroke="#b91c1c" stroke-width="1.5"/>
+    <path d="M20 0 C9 0 0 9 0 20 C0 34 20 50 20 50 C20 50 40 34 40 20 C40 9 31 0 20 0Z" fill="#3b82f6" stroke="#2563eb" stroke-width="1.5"/>
     <circle cx="20" cy="20" r="7" fill="white"/>
-    <circle cx="20" cy="20" r="4" fill="#dc2626"/>
+    <circle cx="20" cy="20" r="4" fill="#3b82f6"/>
   </svg>
 `);
 
 const userLocationIcon = new L.Icon({
   iconUrl: `data:image/svg+xml,${userLocationSvg}`,
-  iconSize: [40, 50], iconAnchor: [20, 50], popupAnchor: [0, -52],
+  iconSize: [30, 38], iconAnchor: [15, 38], popupAnchor: [0, -40],
 });
 
 const selectedLocationSvg = encodeURIComponent(`
@@ -102,22 +95,13 @@ const selectedLocationSvg = encodeURIComponent(`
 
 const selectedLocationIcon = new L.Icon({
   iconUrl: `data:image/svg+xml,${selectedLocationSvg}`,
-  iconSize: [40, 50], iconAnchor: [20, 50], popupAnchor: [0, -52],
+  iconSize: [30, 38], iconAnchor: [15, 38], popupAnchor: [0, -40],
 });
 
-// Handles map click to pick location
-const MapClickHandler = ({
-  enabled,
-  onLocationPick,
-}: {
-  enabled: boolean;
-  onLocationPick: (lat: number, lng: number) => void;
-}) => {
+const MapClickHandler = ({ enabled, onLocationPick }: { enabled: boolean; onLocationPick: (lat: number, lng: number) => void }) => {
   useMapEvents({
     click(e) {
-      if (enabled) {
-        onLocationPick(e.latlng.lat, e.latlng.lng);
-      }
+      if (enabled) onLocationPick(e.latlng.lat, e.latlng.lng);
     },
   });
   return null;
@@ -133,13 +117,11 @@ const DustbinLocator = () => {
   const [addLoading, setAddLoading] = useState(false);
   const [nearest, setNearest] = useState<any[]>([]);
 
-  // New states for editing
   const [editingDustbin, setEditingDustbin] = useState<any>(null);
   const [editForm, setEditForm] = useState({ name: "", status: "" });
   const [editLoading, setEditLoading] = useState(false);
   const [editError, setEditError] = useState("");
 
-  // New states for map-click location picking
   const [pickingLocation, setPickingLocation] = useState(false);
   const [pickedLocation, setPickedLocation] = useState<{ lat: number; lng: number } | null>(null);
 
@@ -182,8 +164,18 @@ const DustbinLocator = () => {
 
   const handleFindNearest = async () => {
     if (!userLocation) return;
-    const bins = await fetchNearbyDustbins(userLocation.lat, userLocation.lng);
-    setNearest(bins);
+    try {
+      const bins = await fetchNearbyDustbins(userLocation.lat, userLocation.lng);
+      if (bins && bins.length > 0) {
+        setNearest(bins);
+        import('sonner').then(({ toast }) => toast.success(`Found ${bins.length} dustbins within tracking range.`));
+      } else {
+        setNearest([]);
+        import('sonner').then(({ toast }) => toast.info('No nearby dustbins detected within 5km radius.'));
+      }
+    } catch (err) {
+      import('sonner').then(({ toast }) => toast.error('Environmental scan failed. Please try again.'));
+    }
   };
 
   const handleEditDustbin = (dustbin: any) => {
@@ -195,232 +187,157 @@ const DustbinLocator = () => {
   const handleUpdateDustbin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingDustbin) return;
-    
     setEditLoading(true);
     setEditError("");
-    
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/api/dustbins/${editingDustbin._id}`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(editForm)
       });
-      
       const data = await response.json();
-      
       if (data.status === 'success') {
-        // Update the dustbin in the local state
-        const updatedDustbins = dustbins.map((d: any) => 
-          d._id === editingDustbin._id ? data.data : d
-        );
-        // Update context if available
-        if (window.location.pathname === '/dustbin') {
-          window.location.reload();
-        }
-        setEditingDustbin(null);
-        setEditForm({ name: "", status: "" });
+        window.location.reload();
       } else {
         setEditError(data.message || 'Failed to update dustbin');
       }
     } catch (err) {
-      setEditError('Failed to update dustbin. Please try again.');
+      setEditError('Failed to update dustbin');
     } finally {
       setEditLoading(false);
     }
   };
 
-  const handleCancelEdit = () => {
-    setEditingDustbin(null);
-    setEditForm({ name: "", status: "" });
-    setEditError("");
-  };
-
   const handleDeleteDustbin = async (dustbin: any) => {
-    if (!window.confirm(`Are you sure you want to delete "${dustbin.name}"? This action cannot be undone.`)) {
-      return;
-    }
-
+    if (!window.confirm(`Delete "${dustbin.name}"?`)) return;
     try {
       const response = await fetch(`${import.meta.env.VITE_API_URL}/api/dustbins/${dustbin._id}`, {
         method: 'DELETE',
         credentials: 'include'
       });
-      
       const data = await response.json();
-      
       if (data.status === 'success') {
-        // Remove the dustbin from the local state
-        const updatedDustbins = dustbins.filter((d: any) => d._id !== dustbin._id);
-        // Update context if available
-        if (window.location.pathname === '/dustbin') {
-          window.location.reload();
-        }
-      } else {
-        alert(data.message || 'Failed to delete dustbin');
+        window.location.reload();
       }
     } catch (err) {
-      alert('Failed to delete dustbin. Please try again.');
+      alert('Failed to delete');
     }
   };
 
-  // Function to get dustbin icon based on status
   const getDustbinIcon = (status: string) => {
     switch (status) {
-      case 'full':
-        return fullDustbinIcon;
-      case 'mid':
-        return midDustbinIcon;
-      case 'empty':
-        return emptyDustbinIcon;
-      default:
-        return dustbinIcon;
+      case 'full': return fullDustbinIcon;
+      case 'mid': return midDustbinIcon;
+      default: return emptyDustbinIcon;
     }
   };
 
   return (
     <DashboardLayout>
-      <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">Dustbin Locator</h1>
-          <p className="text-muted-foreground">Find and report nearby waste disposal points</p>
-        </div>
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={handleAddDustbinClick}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm"
-        >
-          <Plus className="w-4 h-4" />
-          Add Dustbin
-        </motion.button>
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={handleFindNearest}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-secondary text-secondary-foreground font-semibold text-sm ml-2"
-        >
-          <Navigation className="w-4 h-4" />
-          Find Nearest
-        </motion.button>
-      </div>
-
-      {/* Picking location banner */}
-      <AnimatePresence>
-        {pickingLocation && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="mb-4 flex items-center justify-between px-5 py-3 rounded-xl bg-yellow-500/20 border border-yellow-500/40 text-yellow-400 text-sm font-medium"
-          >
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4" />
-              Click on the map to select the dustbin location
-            </div>
-            <button
-              onClick={() => setPickingLocation(false)}
-              className="text-yellow-400 hover:text-yellow-200"
+      <div className="min-h-screen relative overflow-hidden bg-background">
+        <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto space-y-12">
+          {/* Header Section */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <motion.div 
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="space-y-2"
             >
-              <X className="w-4 h-4" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <div className="flex items-center gap-3 text-primary mb-1">
+                <div className="p-2 bg-primary/10 rounded-xl border border-primary/20">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Gis Node Protocol</span>
+              </div>
+              <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight uppercase">
+                Dustbin <span className="text-primary">Locator</span>
+              </h1>
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                <Activity className="w-3 h-3 text-primary" />
+                Real-time Network Synchronization Active
+              </p>
+            </motion.div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        <GlassCard
-          className={`lg:col-span-2 min-h-[400px] relative overflow-hidden ${pickingLocation ? "ring-2 ring-yellow-500 cursor-crosshair" : ""}`}
-          hover={false}
-        >
-          <MapContainer
-            center={userLocation ? [userLocation.lat, userLocation.lng] : [20.2105266, 85.6812116]}
-            zoom={15}
-            scrollWheelZoom={true}
-            className="h-[400px] w-full rounded-xl z-0"
-          >
-            <TileLayer
-              attribution="&copy; OpenStreetMap contributors"
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-
-            {/* Map click handler */}
-            <MapClickHandler enabled={pickingLocation} onLocationPick={handleLocationPick} />
-
-            {/* User location marker */}
-            {userLocation && (
-              <Marker position={[userLocation.lat, userLocation.lng]} icon={userLocationIcon}>
-                <Popup>You are here</Popup>
-              </Marker>
-            )}
-
-            {/* Picked location marker (green) */}
-            {pickedLocation && (
-              <Marker position={[pickedLocation.lat, pickedLocation.lng]} icon={selectedLocationIcon}>
-                <Popup>Selected dustbin location</Popup>
-              </Marker>
-            )}
-
-            {/* Dustbin markers */}
-            {(nearest.length > 0 ? nearest : dustbins).map((d) => (
-              <Marker
-                key={d._id}
-                position={[d.lat, d.lng]}
-                icon={getDustbinIcon(d.status)}
-                eventHandlers={{ click: () => setSelected(d._id) }}
+            <motion.div 
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="flex flex-wrap gap-3"
+            >
+              <motion.button
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleAddDustbinClick}
+                className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all"
               >
-                <Popup>
-                  <div className="p-2">
-                    <div className="font-bold text-lg mb-2">{d.name}</div>
-                    <img src={d.imageUrl} alt={d.name} className="w-32 h-20 object-cover rounded mb-2" />
-                    <div className="text-sm space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">Status:</span>
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${
-                          d.status === 'full' ? 'bg-red-100 text-red-700' : 
-                          d.status === 'mid' ? 'bg-yellow-100 text-yellow-700' : 
-                          'bg-green-100 text-green-700'
-                        }`}>{d.status}</span>
-                      </div>
-                      <div>Reported by: {d.reportedBy}</div>
-                      <div>{new Date(d.createdAt).toLocaleString()}</div>
+                <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
+                Report Node
+              </motion.button>
+              
+              <motion.button
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleFindNearest}
+                disabled={loading}
+                className="px-8 py-4 bg-white/5 hover:bg-white/10 text-foreground border border-white/10 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] transition-all flex items-center gap-3 disabled:opacity-50"
+              >
+                {loading ? (
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary/30 border-t-primary" />
+                ) : <Navigation className="w-4 h-4" />}
+                {loading ? "Scanning Protocols..." : "Find Proximity"}
+              </motion.button>
+            </motion.div>
+          </div>
+
+          <AnimatePresence>
+            {pickingLocation && (
+              <motion.div 
+                initial={{ opacity: 0, height: 0, y: -20 }}
+                animate={{ opacity: 1, height: 'auto', y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -20 }}
+                className="overflow-hidden"
+              >
+                <div className="p-6 bg-warning/10 border border-warning/20 rounded-2xl flex items-center justify-between shadow-xl shadow-warning/5">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 bg-warning/20 rounded-xl animate-pulse">
+                      <MapPin className="w-6 h-6 text-warning" />
                     </div>
-                    <div className="mt-3 flex gap-2">
-                      {token ? (
-                        <>
-                          <button
-                            className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
-                            onClick={() => handleEditDustbin(d)}
-                          >
-                            <Edit2 className="w-3 h-3 inline mr-1" />
-                            Edit
-                          </button>
-                          <button
-                            className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700"
-                            onClick={() => handleDeleteDustbin(d)}
-                          >
-                            <Trash2 className="w-3 h-3 inline mr-1" />
-                            Delete
-                          </button>
-                        </>
-                      ) : (
-                        <div className="px-3 py-1 bg-gray-400 text-white rounded text-sm">
-                          Please login to edit/delete
-                        </div>
-                      )}
-                      <button
-                        className="px-3 py-1 bg-primary text-primary-foreground rounded text-sm"
-                        onClick={() =>
-                          window.open(
-                            `https://www.google.com/maps/dir/?api=1&origin=${userLocation?.lat},${userLocation?.lng}&destination=${d.lat},${d.lng}`,
-                            "_blank"
-                          )
-                        }
-                      >
-                        Get Direction
-                      </button>
+                    <div className="space-y-1">
+                      <p className="text-sm font-black text-warning uppercase tracking-widest">Interactive Calibration Active</p>
+                      <p className="text-[10px] font-bold text-warning/60 uppercase tracking-tighter">Select precise coordinates on the network grid</p>
+                    </div>
+                  </div>
+                  <button 
+                    onClick={() => setPickingLocation(false)}
+                    className="p-2 hover:bg-warning/20 rounded-full text-warning transition-colors"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+      <div className="grid lg:grid-cols-3 gap-8">
+        <GlassCard className={cn("lg:col-span-2 min-h-[500px] relative overflow-hidden p-0 border-0", pickingLocation && "ring-4 ring-warning/30 cursor-crosshair")} hover={false} glowColor={pickingLocation ? "warning" : "primary"}>
+          <MapContainer {...{ center: userLocation ? [userLocation.lat, userLocation.lng] : [20.2105, 85.6812], zoom: 15, scrollWheelZoom: true, className: "h-[500px] w-full z-0" } as any}>
+            <TileLayer {...{ attribution: "&copy; OpenStreetMap contributors", url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" } as any} />
+            <MapClickHandler enabled={pickingLocation} onLocationPick={handleLocationPick} />
+            {userLocation && <Marker {...{ position: [userLocation.lat, userLocation.lng], icon: userLocationIcon } as any}><Popup>Current Position</Popup></Marker>}
+            {pickedLocation && <Marker {...{ position: [pickedLocation.lat, pickedLocation.lng], icon: selectedLocationIcon } as any}><Popup>New Point</Popup></Marker>}
+            {(nearest.length > 0 ? nearest : dustbins).map((d: any) => (
+              <Marker {...{ key: d._id, position: [d.lat, d.lng], icon: getDustbinIcon(d.status), eventHandlers: { click: () => setSelected(d._id) } } as any}>
+                <Popup {...{ className: "premium-popup" } as any}>
+                  <div className="p-3 w-64">
+                    <div className="font-black text-lg mb-2 text-foreground">{d.name}</div>
+                    <img src={d.imageUrl} alt={d.name} className="w-full h-32 object-cover rounded-xl mb-3" />
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase">Status</span>
+                      <span className={cn("px-3 py-1 rounded-full text-[10px] font-bold uppercase", d.status === 'full' ? 'bg-destructive/10 text-destructive' : d.status === 'mid' ? 'bg-warning/10 text-warning' : 'bg-secondary/10 text-secondary')}>{d.status}</span>
+                    </div>
+                    <div className="flex gap-2">
+                       {token && <button className="flex-1 py-2 bg-muted/50 text-foreground rounded-lg text-[10px] font-bold" onClick={() => handleEditDustbin(d)}>Edit</button>}
+                       <button className="flex-[2] py-2 bg-primary text-primary-foreground rounded-lg text-[10px] font-bold" onClick={() => window.open(`https://www.google.com/maps/dir/?api=1&origin=${userLocation?.lat},${userLocation?.lng}&destination=${d.lat},${d.lng}`, "_blank")}>Directions</button>
                     </div>
                   </div>
                 </Popup>
@@ -429,269 +346,108 @@ const DustbinLocator = () => {
           </MapContainer>
         </GlassCard>
 
-        {/* List */}
-        <div className="space-y-3 max-h-[600px] overflow-y-auto w-full overflow-x-hidden">
-          <h3 className="text-lg font-semibold text-foreground mb-3">
-            {nearest.length > 0 ? "Nearest Dustbins" : "All Dustbins"}
-          </h3>
-          {(nearest.length > 0 ? nearest : dustbins).map((d, i) => (
-            <motion.div
-              key={d._id}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.08 }}
-            >
-              <GlassCard
-                className={`cursor-pointer ${selected === d._id ? "glow-primary" : ""}`}
-                hover
-                glowColor="secondary"
-              >
-                <div onClick={() => setSelected(d._id)} className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-muted/50">
-                    <Trash2 className="w-4 h-4 text-secondary" />
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{nearest.length > 0 ? "Proximal Points" : "Network Grid"}</h3>
+            <span className="text-[10px] font-bold bg-muted/50 px-3 py-1 rounded-full">{(nearest.length > 0 ? nearest : dustbins).length} Units</span>
+          </div>
+          <div className="space-y-3 max-h-[430px] overflow-y-auto pr-2 custom-scrollbar">
+            {(nearest.length > 0 ? nearest : dustbins).map((d: any, i: number) => (
+              <motion.div key={d._id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
+                <GlassCard className={cn("cursor-pointer p-4 group", selected === d._id ? "glow-primary bg-primary/5" : "hover:bg-muted/20")} hover glowColor={d.status === 'full' ? 'danger' : d.status === 'mid' ? 'warning' : 'secondary'}>
+                  <div onClick={() => setSelected(d._id)} className="flex items-center gap-4">
+                    <div className={cn("p-3 rounded-xl", d.status === 'full' ? 'bg-destructive/10 text-destructive' : d.status === 'mid' ? 'bg-warning/10 text-warning' : 'bg-secondary/10 text-secondary')}>
+                      <Trash2 className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-sm font-bold text-foreground">{d.name}</div>
+                      <div className="text-[10px] text-muted-foreground uppercase tracking-tighter">Status: {d.status}</div>
+                    </div>
+                    <MapPin className="w-4 h-4 text-muted-foreground/30" />
                   </div>
-                  <div className="flex-1">
-                    <div className="text-sm font-medium text-foreground">{d.name}</div>
-                    <div className="text-xs text-muted-foreground">Reported by {d.reportedBy}</div>
+                </GlassCard>
+              </motion.div>
+            ))}
+          </div>
+          <motion.button onClick={() => setShowDetails(!showDetails)} className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-muted/30 text-muted-foreground font-bold text-xs uppercase tracking-widest border border-border/50">
+            <Filter className="w-3.5 h-3.5" /> {showDetails ? "Hide" : "Filter"}
+          </motion.button>
+          <AnimatePresence>
+            {showDetails && (
+              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                <GlassCard className="mt-3 p-5" hover={false} glowColor="primary">
+                  <div className="grid grid-cols-2 gap-4">
+                    {[
+                      { label: "Stability", options: ["Any", "New", "Good"] },
+                      { label: "Vector", options: ["Distance", "Volume"] }
+                    ].map((f) => (
+                      <div key={f.label}>
+                        <label className="text-[9px] font-bold text-muted-foreground mb-1 block uppercase">{f.label}</label>
+                        <select className="w-full bg-muted/30 rounded-lg px-3 py-2 text-[10px] outline-none">
+                          {f.options.map(o => <option key={o}>{o}</option>)}
+                        </select>
+                      </div>
+                    ))}
                   </div>
-                  <MapPin className="w-4 h-4 text-muted-foreground" />
-                </div>
-              </GlassCard>
-            </motion.div>
-          ))}
+                </GlassCard>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
-      {/* Details Button */}
-      <motion.div className="mt-6">
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => setShowDetails(!showDetails)}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm"
-        >
-          <Info className="w-4 h-4" />
-          {showDetails ? "Hide Details" : "Details"}
-        </motion.button>
-
-        <AnimatePresence>
-          {showDetails && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden"
-            >
-              <GlassCard className="mt-4" hover={false}>
-                <h3 className="text-lg font-semibold text-foreground mb-4">Search Filters</h3>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Waste Type</label>
-                    <select className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
-                      <option>All Types</option>
-                      <option>Recyclable</option>
-                      <option>General Waste</option>
-                      <option>E-Waste</option>
-                      <option>Organic</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Max Distance (m)</label>
-                    <input type="number" className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" placeholder="e.g. 500" />
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Condition</label>
-                    <select className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
-                      <option>Any</option>
-                      <option>New</option>
-                      <option>Good</option>
-                      <option>Fair</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Sort By</label>
-                    <select className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
-                      <option>Distance</option>
-                      <option>Condition</option>
-                      <option>Type</option>
-                    </select>
-                  </div>
-                </div>
-                <button className="mt-4 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity">
-                  Apply Filters
-                </button>
-              </GlassCard>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-
-      {/* Add Dustbin Modal */}
       <AnimatePresence>
         {showAddForm && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowAddForm(false)}
-              className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md"
-            >
-              <GlassCard hover={false} className="glass-strong">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-semibold text-foreground">Report New Dustbin</h3>
-                  <button onClick={() => setShowAddForm(false)} className="text-muted-foreground hover:text-foreground">
-                    <X className="w-5 h-5" />
-                  </button>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowAddForm(false)} className="absolute inset-0 bg-background/90 backdrop-blur-xl" />
+            <motion.div initial={{ opacity: 0, scale: 0.9, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 40 }} className="relative w-full max-w-lg">
+              <GlassCard hover={false} className="glass-strong p-8" glowColor="primary">
+                <div className="flex items-center justify-between mb-8">
+                  <div className="flex items-center gap-3"><div className="p-3 bg-primary/20 rounded-2xl"><Plus className="w-6 h-6 text-primary" /></div><div><h3 className="text-xl font-black text-foreground">Add Dustbin</h3><p className="text-xs text-muted-foreground">Broadcast a new waste collection point</p></div></div>
+                  <button onClick={() => setShowAddForm(false)} className="p-2 hover:bg-muted rounded-full"><X className="w-6 h-6" /></button>
                 </div>
-                <form className="space-y-4" onSubmit={handleAddDustbin}>
-                  <div>
-                    <label className="text-sm text-muted-foreground mb-1 block">Name</label>
-                    <input
-                      className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                      value={addForm.name}
-                      onChange={e => setAddForm(f => ({ ...f, name: e.target.value }))}
-                      required
-                    />
+                <form className="space-y-6" onSubmit={handleAddDustbin}>
+                  <div className="grid sm:grid-cols-2 gap-6">
+                    <div><label className="text-[10px] font-bold text-muted-foreground mb-1 block uppercase">Name</label><input className="w-full bg-muted/30 rounded-xl px-4 py-3 text-sm outline-none" placeholder="e.g. Park Gate" value={addForm.name} onChange={e => setAddForm(f => ({ ...f, name: e.target.value }))} required /></div>
+                    <div><label className="text-[10px] font-bold text-muted-foreground mb-1 block uppercase">Status</label><select className="w-full bg-muted/30 rounded-xl px-4 py-3 text-sm outline-none" value={addForm.status} onChange={e => setAddForm(f => ({ ...f, status: e.target.value }))}><option value="empty">Empty</option><option value="mid">Partial</option><option value="full">Critical</option></select></div>
                   </div>
-                  <div>
-                    <label className="text-sm text-muted-foreground mb-1 block">Photo</label>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="w-full"
-                      onChange={e => setAddForm(f => ({ ...f, image: e.target.files?.[0] || null }))}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm text-muted-foreground mb-1 block">Status</label>
-                    <select
-                      className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                      value={addForm.status}
-                      onChange={e => setAddForm(f => ({ ...f, status: e.target.value }))}
-                    >
-                      <option value="empty">Empty</option>
-                      <option value="mid">Mid Level</option>
-                      <option value="full">Full</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-sm text-muted-foreground mb-1 block">Selected Location</label>
-                    <div className="flex items-center gap-2 bg-muted/50 border border-border rounded-lg px-3 py-2.5">
-                      <MapPin className="w-4 h-4 text-green-500" />
-                      <span className="text-sm text-muted-foreground">
-                        {pickedLocation
-                          ? `${pickedLocation.lat.toFixed(5)}, ${pickedLocation.lng.toFixed(5)}`
-                          : "No location selected"}
-                      </span>
-                      {/* Allow re-picking */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowAddForm(false);
-                          setPickingLocation(true);
-                        }}
-                        className="ml-auto text-xs text-primary underline"
-                      >
-                        Change
-                      </button>
-                    </div>
-                  </div>
-                  <button
-                    type="submit"
-                    className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
-                    disabled={addLoading || !pickedLocation}
-                  >
-                    {addLoading ? "Submitting..." : "Submit Report"}
-                  </button>
+                  <div><label className="text-[10px] font-bold text-muted-foreground mb-1 block uppercase">Photo</label><input type="file" accept="image/*" className="w-full text-xs" onChange={e => setAddForm(f => ({ ...f, image: e.target.files?.[0] || null }))} required /></div>
+                  <div className="flex items-center gap-4 bg-muted/30 rounded-xl px-5 py-3"><MapPin className="w-5 h-5 text-secondary animate-pulse" /><span className="text-sm font-black">{pickedLocation ? `${pickedLocation.lat.toFixed(6)}, ${pickedLocation.lng.toFixed(6)}` : "Click map to pick location"}</span></div>
+                  <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" className="w-full py-4 rounded-2xl bg-primary text-primary-foreground font-black text-sm uppercase shadow-xl shadow-primary/20 disabled:opacity-50" disabled={addLoading || !pickedLocation}>{addLoading ? "Syncing..." : "Report Dustbin"}</motion.button>
                 </form>
               </GlassCard>
             </motion.div>
-          </>
+          </div>
         )}
       </AnimatePresence>
 
-      {/* Edit Dustbin Modal */}
       <AnimatePresence>
         {editingDustbin && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setEditingDustbin(null)}
-              className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md"
-            >
-              <GlassCard hover={false} className="glass-strong">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-semibold text-foreground">Edit Dustbin</h3>
-                  <button onClick={handleCancelEdit} className="text-muted-foreground hover:text-foreground">
-                    <X className="w-5 h-5" />
-                  </button>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEditingDustbin(null)} className="absolute inset-0 bg-background/90 backdrop-blur-xl" />
+            <motion.div initial={{ opacity: 0, scale: 0.9, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 40 }} className="relative w-full max-w-lg">
+              <GlassCard hover={false} className="glass-strong p-8" glowColor="warning">
+                <div className="flex items-center justify-between mb-8">
+                  <div className="flex items-center gap-3"><div className="p-3 bg-warning/20 rounded-2xl"><Edit2 className="w-6 h-6 text-warning" /></div><div><h3 className="text-xl font-black text-foreground">Edit Dustbin</h3><p className="text-xs text-muted-foreground">Adjust system parameters</p></div></div>
+                  <button onClick={() => setEditingDustbin(null)} className="p-2 hover:bg-muted rounded-full"><X className="w-6 h-6" /></button>
                 </div>
-                <form className="space-y-4" onSubmit={handleUpdateDustbin}>
-                  <div>
-                    <label className="text-sm text-muted-foreground mb-1 block">Name</label>
-                    <input
-                      className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                      value={editForm.name}
-                      onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))}
-                      required
-                    />
+                <form className="space-y-6" onSubmit={handleUpdateDustbin}>
+                  <div><label className="text-[10px] font-bold text-muted-foreground mb-1 block uppercase">Name</label><input className="w-full bg-muted/30 rounded-xl px-4 py-3 text-sm outline-none" value={editForm.name} onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))} required /></div>
+                  <div><label className="text-[10px] font-bold text-muted-foreground mb-1 block uppercase">Status</label><select className="w-full bg-muted/30 rounded-xl px-4 py-3 text-sm outline-none" value={editForm.status} onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}><option value="empty">Empty</option><option value="mid">Mid Level</option><option value="full">Critical (Full)</option></select></div>
+                  {editError && <div className="text-destructive text-xs font-bold">{editError}</div>}
+                  <div className="flex gap-4">
+                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="submit" className="flex-1 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-sm uppercase shadow-xl" disabled={editLoading}>{editLoading ? "Updating..." : "Update"}</motion.button>
+                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} type="button" onClick={() => setEditingDustbin(null)} className="flex-1 py-4 rounded-2xl bg-muted text-foreground font-black text-sm uppercase">Cancel</motion.button>
                   </div>
-                  <div>
-                    <label className="text-sm text-muted-foreground mb-1 block">Status</label>
-                    <select
-                      className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                      value={editForm.status}
-                      onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}
-                    >
-                      <option value="empty">Empty</option>
-                      <option value="mid">Mid Level</option>
-                      <option value="full">Full</option>
-                    </select>
-                  </div>
-                  {editError && (
-                    <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
-                      <AlertCircle className="w-4 h-4 text-red-600" />
-                      <span className="text-sm text-red-700">{editError}</span>
-                    </div>
-                  )}
-                  <div className="flex gap-3">
-                    <button
-                      type="submit"
-                      className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
-                      disabled={editLoading}
-                    >
-                      {editLoading ? "Updating..." : "Update"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCancelEdit}
-                      className="flex-1 py-3 rounded-xl bg-secondary text-secondary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
-                    >
-                      Cancel
-                    </button>
-                  </div>
+                  <button type="button" onClick={() => handleDeleteDustbin(editingDustbin)} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-destructive/30 text-destructive text-xs font-bold hover:bg-destructive/10 transition-colors mt-4"><Trash2 className="w-4 h-4" /> Remove from System</button>
                 </form>
               </GlassCard>
             </motion.div>
-          </>
+          </div>
         )}
       </AnimatePresence>
+        </div>
+      </div>
     </DashboardLayout>
   );
 };

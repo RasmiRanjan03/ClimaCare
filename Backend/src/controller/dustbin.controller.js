@@ -67,7 +67,7 @@ export const getNearbyDustbins = async (req, res) => {
 
     const userLat = parseFloat(lat);
     const userLng = parseFloat(lng);
-    const range = 0.015;
+    const range = 0.05; // ~5km range for better coverage
 
     const bins = await Dustbin.find({
       lat: { $gte: userLat - range, $lte: userLat + range },
