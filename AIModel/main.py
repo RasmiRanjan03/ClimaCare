@@ -142,12 +142,12 @@ def predict_carbon(data: CarbonInput):
         # Sustainability score (normalized example logic)
         # Assume 0–10000 kg range for realistic annual impact tracking
         sustainability_score = round(1 - (carbon_value / 10000), 2)
-        sustainability_score = max(0.01, min(1, sustainability_score))
+        sustainability_score = max(0.1, min(1, sustainability_score))
 
         def carbon_level(value):
-            if value < 2000:
+            if value < 20:
                 return "LOW IMPACT"
-            elif value < 5000:
+            elif value < 50:
                 return "MODERATE IMPACT"
             else:
                 return "HIGH IMPACT"

@@ -111,7 +111,7 @@ const HospitalLocator = () => {
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Map Container */}
         <GlassCard className="lg:col-span-2 min-h-[500px] relative overflow-hidden p-0 border-0" hover={false} glowColor="primary">
-          <MapContainer {...{ center: userLocation ? [userLocation.lat, userLocation.lng] : [20.2105, 85.6812], zoom: 14, scrollWheelZoom: true, className: "h-[500px] w-full z-0" } as any}>
+          <MapContainer {...{ center: userLocation ? [userLocation.lat, userLocation.lng] : [20.365809, 85.7592686], zoom: 14, scrollWheelZoom: true, className: "h-[500px] w-full z-0" } as any}>
             <TileLayer {...{ attribution: "&copy; OpenStreetMap contributors", url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" } as any} />
             {userLocation && (
               <Marker {...{ position: [userLocation.lat, userLocation.lng], icon: userLocationIcon } as any}>

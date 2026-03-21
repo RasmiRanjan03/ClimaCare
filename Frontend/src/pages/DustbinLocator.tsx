@@ -271,7 +271,7 @@ const DustbinLocator = () => {
                 className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all"
               >
                 <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
-                Report Node
+                Add Dustbin
               </motion.button>
               
               <motion.button
@@ -303,8 +303,8 @@ const DustbinLocator = () => {
                       <MapPin className="w-6 h-6 text-warning" />
                     </div>
                     <div className="space-y-1">
-                      <p className="text-sm font-black text-warning uppercase tracking-widest">Interactive Calibration Active</p>
-                      <p className="text-[10px] font-bold text-warning/60 uppercase tracking-tighter">Select precise coordinates on the network grid</p>
+                      <p className="text-sm font-black text-warning uppercase tracking-widest">Add Dustbins</p>
+                      <p className="text-[10px] font-bold text-warning/60 uppercase tracking-tighter">Select precise coordinates of the Dustbin on map</p>
                     </div>
                   </div>
                   <button 
@@ -320,7 +320,7 @@ const DustbinLocator = () => {
 
       <div className="grid lg:grid-cols-3 gap-8">
         <GlassCard className={cn("lg:col-span-2 min-h-[500px] relative overflow-hidden p-0 border-0", pickingLocation && "ring-4 ring-warning/30 cursor-crosshair")} hover={false} glowColor={pickingLocation ? "warning" : "primary"}>
-          <MapContainer {...{ center: userLocation ? [userLocation.lat, userLocation.lng] : [20.2105, 85.6812], zoom: 15, scrollWheelZoom: true, className: "h-[500px] w-full z-0" } as any}>
+          <MapContainer {...{ center: userLocation ? [userLocation.lat, userLocation.lng] : [20.365908, 85.7592686], zoom: 15, scrollWheelZoom: true, className: "h-[500px] w-full z-0" } as any}>
             <TileLayer {...{ attribution: "&copy; OpenStreetMap contributors", url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" } as any} />
             <MapClickHandler enabled={pickingLocation} onLocationPick={handleLocationPick} />
             {userLocation && <Marker {...{ position: [userLocation.lat, userLocation.lng], icon: userLocationIcon } as any}><Popup>Current Position</Popup></Marker>}
@@ -329,7 +329,7 @@ const DustbinLocator = () => {
               <Marker {...{ key: d._id, position: [d.lat, d.lng], icon: getDustbinIcon(d.status), eventHandlers: { click: () => setSelected(d._id) } } as any}>
                 <Popup {...{ className: "premium-popup" } as any}>
                   <div className="p-3 w-64">
-                    <div className="font-black text-lg mb-2 text-foreground">{d.name}</div>
+                    <div className="font-black text-black text-lg mb-2 text-foreground">{d.name}</div>
                     <img src={d.imageUrl} alt={d.name} className="w-full h-32 object-cover rounded-xl mb-3" />
                     <div className="flex items-center justify-between mb-4">
                       <span className="text-[10px] font-bold text-muted-foreground uppercase">Status</span>
@@ -348,7 +348,7 @@ const DustbinLocator = () => {
 
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{nearest.length > 0 ? "Proximal Points" : "Network Grid"}</h3>
+            <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{nearest.length > 0 ? "Nearer Dustbin" : "All Dustbins"}</h3>
             <span className="text-[10px] font-bold bg-muted/50 px-3 py-1 rounded-full">{(nearest.length > 0 ? nearest : dustbins).length} Units</span>
           </div>
           <div className="space-y-3 max-h-[430px] overflow-y-auto pr-2 custom-scrollbar">

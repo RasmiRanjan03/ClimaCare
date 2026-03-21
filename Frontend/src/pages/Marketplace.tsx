@@ -242,8 +242,8 @@ const Marketplace = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {[
             { label: "Global Inventory", value: products.length, icon: Store, color: "primary", description: "Units currently in orbit" },
-            { label: "Secured Assets", value: myPurchases.length, icon: CheckCircle, color: "secondary", description: "Your acquired resources" },
-            { label: "Active Nodes", value: myListings.length, icon: TrendingUp, color: "warning", description: "Your market contributions" }
+            { label: "My Purchases", value: myPurchases.length, icon: CheckCircle, color: "secondary", description: "Your acquired resources" },
+            { label: "My Listings", value: myListings.length, icon: TrendingUp, color: "warning", description: "Your market contributions" }
           ].map((stat, i) => (
             <GlassCard key={stat.label} className="p-6 relative overflow-hidden group" glowColor={stat.color as any} delay={i * 0.1}>
               <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
@@ -313,7 +313,7 @@ const Marketplace = () => {
                   )}
                 >
                   <MapPin className={cn("w-4 h-4", isNearbyFilterActive && "animate-bounce text-secondary-foreground")} />
-                  Proximity Protocol
+                  {isNearbyFilterActive ? 'Nearby Mode' : 'Global Mode'}
                 </button>
                 
                 <AnimatePresence>
@@ -478,7 +478,7 @@ const Marketplace = () => {
                <div className="flex items-center justify-between px-2">
                  <h3 className="text-sm font-black uppercase tracking-[0.3em] flex items-center gap-3">
                     <Activity className="w-4 h-4 text-warning" />
-                    Market Nodes
+                    Market Placed
                  </h3>
                  <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">{myListings.length} Active</span>
                </div>
@@ -527,7 +527,7 @@ const Marketplace = () => {
                <div className="flex items-center justify-between px-2">
                  <h3 className="text-sm font-black uppercase tracking-[0.3em] flex items-center gap-3">
                     <History className="w-4 h-4 text-secondary" />
-                    Asset Log
+                    Purchased History
                  </h3>
                  <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">{myPurchases.length} Transactions</span>
                </div>

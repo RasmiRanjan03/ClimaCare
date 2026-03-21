@@ -134,7 +134,7 @@ const CarbonFootprint = () => {
             <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full scale-75 group-hover:scale-100 transition-transform duration-1000" />
             <CircularProgress
               value={result ? result.annual_carbon_emission_kg : 0}
-              max={10000}
+              max={100}
               label="kg CO₂/yr"
               size={220}
               color={result ? (isLowImpact ? "hsl(142, 70%, 50%)" : "hsl(38, 92%, 50%)") : "hsl(217, 91%, 60%)"}
@@ -192,7 +192,7 @@ const CarbonFootprint = () => {
                 "text-4xl font-black tabular-nums transition-colors",
                 result ? "text-secondary" : "text-muted-foreground/30"
               )}>
-                {result ? `${(result.sustainability_score * 100).toFixed(0)}%` : "0.0%"}
+                {result ? `${(result.sustainability_score * 50).toFixed(0)}%` : "0.0%"}
               </div>
             </div>
             
@@ -200,7 +200,7 @@ const CarbonFootprint = () => {
               <motion.div
                 className="absolute inset-y-0 left-0 bg-gradient-to-r from-secondary/50 to-secondary rounded-full"
                 initial={{ width: 0 }}
-                animate={{ width: result ? `${result.sustainability_score * 100}%` : "0%" }}
+                animate={{ width: result ? `${result.sustainability_score * 50}%` : "0%" }}
                 transition={{ duration: 1.5, ease: "easeOut" }}
               />
               <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10" />

@@ -231,7 +231,7 @@ const CollectGarbage = () => {
         setAllDustbins(dustbins);
       }
     } catch (err) {
-      setError("Nodes sync failed.");
+      setError("Dustbins sync failed.");
     } finally {
       setFetchingDustbins(false);
     }
@@ -316,7 +316,7 @@ const CollectGarbage = () => {
                 className="px-6 py-4 bg-white/5 hover:bg-white/10 text-foreground border border-white/10 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] transition-all flex items-center gap-3"
               >
                 {fetchingDustbins ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-                Sync Nodes
+                Sync Dustbins
               </motion.button>
 
               <motion.button
@@ -408,7 +408,7 @@ const CollectGarbage = () => {
                   <div className="absolute top-6 left-6 z-[1000]">
                      <GlassCard className="px-5 py-3 flex items-center gap-3 bg-black/40 backdrop-blur-md border border-white/10" hover={false}>
                         <div className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(34,197,94,0.5)]" />
-                        <span className="text-[10px] font-black text-white uppercase tracking-[0.3em]">{allDustbins.length} Grid Nodes Online</span>
+                        <span className="text-[10px] font-black text-white uppercase tracking-[0.3em]">{allDustbins.length} Dustbins</span>
                      </GlassCard>
                   </div>
                 </div>
@@ -455,7 +455,7 @@ const CollectGarbage = () => {
                            ))}
                            {optimizedRoute.length > 4 && (
                               <p className="text-[9px] text-muted-foreground italic pl-9">
-                                + {optimizedRoute.length - 4} additional protocol nodes...
+                                + {optimizedRoute.length - 4} additional Dustbins...
                               </p>
                            )}
                         </div>
@@ -472,13 +472,13 @@ const CollectGarbage = () => {
               <GlassCard className="p-8 border-white/10" glowColor="primary">
                 <h2 className="text-sm font-black uppercase tracking-[0.3em] flex items-center gap-3 mb-8">
                    <LayoutGrid className="w-5 h-5 text-primary" />
-                   Network Load
+                   Conditon of Dustbins
                 </h2>
                 <div className="space-y-4">
                   {[
-                    { label: "Critical Nodes", count: allDustbins.filter(b => b.status === 'full').length, color: "text-destructive", bg: "bg-destructive/10" },
-                    { label: "Alert Nodes", count: allDustbins.filter(b => b.status === 'mid').length, color: "text-warning", bg: "bg-warning/10" },
-                    { label: "Stability Nodes", count: allDustbins.filter(b => b.status === 'empty').length, color: "text-primary", bg: "bg-primary/10" }
+                    { label: "Full", count: allDustbins.filter(b => b.status === 'full').length, color: "text-destructive", bg: "bg-destructive/10" },
+                    { label: "Mid", count: allDustbins.filter(b => b.status === 'mid').length, color: "text-warning", bg: "bg-warning/10" },
+                    { label: "Empty", count: allDustbins.filter(b => b.status === 'empty').length, color: "text-primary", bg: "bg-primary/10" }
                   ].map((stat, i) => (
                     <div key={i} className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5 group hover:bg-white/10 transition-colors">
                        <div className="flex items-center gap-3">
@@ -500,7 +500,7 @@ const CollectGarbage = () => {
                       {[
                         "Blue path indicates AI-optimized road navigation.",
                         "Node prioritization based on fill-level and priority.",
-                        "Empty nodes are bypassed to minimize carbon footprint.",
+                        "Empty Dustbins are bypassed to minimize carbon footprint.",
                         "Sequential stops validated for maximum transit efficiency."
                       ].map((guideline, i) => (
                         <li key={i} className="flex gap-3 text-[10px] font-bold text-muted-foreground uppercase leading-tight tracking-wider opacity-70">
