@@ -464,7 +464,7 @@ const CollectGarbage = () => {
                 ) : (
                   <div className="p-10 text-center bg-white/5 rounded-[2.5rem] border-2 border-dashed border-white/10 group transition-all">
                      <Route className="w-12 h-12 text-muted-foreground/10 mx-auto mb-4 group-hover:scale-110 transition-transform" />
-                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-relaxed">System Idle.<br/>Compute optimal path for logistics analytics.</p>
+                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-relaxed">System Idle.<br/>Compute optimal path for Garbage Collection.</p>
                   </div>
                 )}
               </GlassCard>

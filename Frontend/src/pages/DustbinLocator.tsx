@@ -284,7 +284,7 @@ const DustbinLocator = () => {
                 {loading ? (
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary/30 border-t-primary" />
                 ) : <Navigation className="w-4 h-4" />}
-                {loading ? "Scanning Protocols..." : "Find Proximity"}
+                {loading ? "Searching......" : "Find Neaerest"}
               </motion.button>
             </motion.div>
           </div>
