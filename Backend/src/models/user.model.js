@@ -5,6 +5,17 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true, select: false },
+  mobile: { 
+    type: String, 
+    required: false,
+    validate: {
+      validator: function(v) {
+        // Basic mobile number validation for Indian numbers (10 digits starting with 6-9)
+        return !v || /^[6-9]\d{9}$/.test(v);
+      },
+      message: 'Please enter a valid 10-digit mobile number'
+    }
+  },
 }, { timestamps: true });
 
 // models/user.model.js

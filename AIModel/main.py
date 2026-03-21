@@ -140,14 +140,14 @@ def predict_carbon(data: CarbonInput):
         carbon_value = float(carbon_model.predict(features)[0])
 
         # Sustainability score (normalized example logic)
-        # Assume 0–3000 kg range for demo
-        sustainability_score = round(1 - (carbon_value / 3000), 2)
-        sustainability_score = max(0, min(1, sustainability_score))
+        # Assume 0–10000 kg range for realistic annual impact tracking
+        sustainability_score = round(1 - (carbon_value / 10000), 2)
+        sustainability_score = max(0.1, min(1, sustainability_score))
 
         def carbon_level(value):
             if value < 20:
                 return "LOW IMPACT"
-            elif value < 40:
+            elif value < 50:
                 return "MODERATE IMPACT"
             else:
                 return "HIGH IMPACT"
@@ -377,7 +377,7 @@ def analyze(data: dict):
             prescription.append("Start daily exercise")
             prescription.append("Reduce processed food")
 
-        if carbon_value > 2000:
+        if carbon_value > 5000:
             alerts.append("High Environmental Impact")
             prescription.append("Reduce red meat consumption")
             prescription.append("Use public transport")

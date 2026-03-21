@@ -29,54 +29,65 @@ const SigninPage = () => {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden flex flex-col">
       <ParticleBackground />
+      
+      {/* Premium Background Accents */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[160px] animate-pulse" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-secondary/10 rounded-full blur-[160px] animate-pulse" style={{ animationDelay: '3s' }} />
+      </div>
+
       <Navbar />
 
-      <div className="flex-1 flex items-center justify-center px-4 py-20">
-        <div className="w-full max-w-5xl grid lg:grid-cols-2 gap-12 items-center">
+      <div className="flex-1 flex items-center justify-center px-4 py-20 relative z-10">
+        <div className="w-full max-w-6xl grid lg:grid-cols-2 gap-16 items-center">
 
           {/* Left Side - Branding */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
+            initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="hidden lg:flex flex-col gap-6"
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="hidden lg:flex flex-col gap-8"
           >
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-xs text-primary w-fit"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="inline-flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-primary/10 border border-primary/20 text-[10px] font-black uppercase tracking-[0.4em] text-primary w-fit"
             >
-              <Zap className="w-3 h-3" />
-              AI-Powered Climate Health Platform
+              <Zap className="w-4 h-4 animate-pulse" />
+              Sentinel Authentication Protocol
             </motion.div>
 
-            <h1 className="text-5xl font-extrabold leading-tight">
-              <span className="text-gradient-primary neon-text">CLIMACARE</span>
-              <br />
-              <span className="text-foreground">AI</span>
-            </h1>
+            <div className="space-y-4">
+              <h1 className="text-6xl font-black leading-[0.9] tracking-tighter uppercase italic">
+                <span className="text-gradient-primary">CLIMA</span>
+                <br />
+                <span className="text-foreground">CARE</span>
+                <span className="text-primary opacity-50">.</span>
+              </h1>
+              <div className="h-1 w-32 bg-primary/30 rounded-full" />
+            </div>
 
-            <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
-              Protect Your Health. Protect Your Planet. AI-driven insights connecting climate data to personal wellness.
+            <p className="text-lg text-muted-foreground max-w-md leading-relaxed font-bold uppercase tracking-wide opacity-80">
+              Access your <span className="text-foreground">Geospatial Command Center</span> and contribute to global planetary stabilization.
             </p>
 
-            <div className="grid grid-cols-2 gap-4 mt-4">
+            <div className="grid grid-cols-2 gap-6 mt-8">
               {[
-                { val: "98%", label: "Accuracy Rate" },
-                { val: "50K+", label: "Active Users" },
-                { val: "120+", label: "Cities Covered" },
-                { val: "24/7", label: "Real-time Data" },
+                { val: "98.4%", label: "Accuracy Rate" },
+                { val: "50K+", label: "Active Nodes" },
+                { val: "SENTINEL", label: "System Status" },
+                { val: "SYNCED", label: "Data Pipeline" },
               ].map((s, i) => (
                 <motion.div
                   key={s.label}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 + i * 0.1 }}
-                  className="glass rounded-xl p-4 text-center"
+                  transition={{ delay: 0.5 + i * 0.1 }}
+                  className="bg-white/5 border border-white/5 rounded-2xl p-6 hover:bg-white/10 transition-colors group"
                 >
-                  <div className="text-2xl font-bold text-gradient-primary mb-1">{s.val}</div>
-                  <div className="text-xs text-muted-foreground">{s.label}</div>
+                  <div className="text-2xl font-black text-gradient-primary mb-1 group-hover:scale-105 transition-transform italic">{s.val}</div>
+                  <div className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em]">{s.label}</div>
                 </motion.div>
               ))}
             </div>
@@ -84,24 +95,25 @@ const SigninPage = () => {
 
           {/* Right Side - Form */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
+            initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            <div className="glass rounded-2xl p-8 border border-border">
+            <div className="bg-card/30 backdrop-blur-3xl rounded-[2.5rem] p-10 border border-white/10 shadow-2xl relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform">
+                <Zap className="w-32 h-32 text-primary" />
+              </div>
+
               {/* Header */}
-              <div className="mb-8">
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.3 }}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass text-xs text-primary mb-4"
-                >
-                  <Zap className="w-3 h-3" />
-                  Welcome Back
-                </motion.div>
-                <h2 className="text-3xl font-extrabold text-foreground">Sign In</h2>
-                <p className="text-muted-foreground mt-1">Access your dashboard and make an impact</p>
+              <div className="mb-10 relative z-10">
+                <div className="flex items-center gap-3 text-primary mb-2">
+                  <div className="p-2 bg-primary/10 rounded-xl border border-primary/20">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Initialize Session</span>
+                </div>
+                <h2 className="text-4xl font-black text-foreground uppercase tracking-tight">Identity <span className="text-primary italic">Verify</span></h2>
+                <p className="text-[11px] font-bold text-muted-foreground mt-2 uppercase tracking-widest opacity-60">Establish secure uplink with ClimaCare Sentinel Network</p>
               </div>
 
               {/* Error */}
@@ -117,44 +129,44 @@ const SigninPage = () => {
               )}
 
               {/* Form */}
-              <form onSubmit={handleLogin} className="space-y-5">
+              <form onSubmit={handleLogin} className="space-y-6 relative z-10">
                 {/* Email */}
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground block">
-                    Email Address
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground ml-1">
+                    Neural Uplink ID <span className="text-primary/50">(Email)</span>
                   </label>
-                  <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                  <div className="relative group/input">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4 group-focus-within/input:text-primary transition-colors" />
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder="identify@sentinel.network"
                       required
-                      className="w-full bg-muted/50 border border-border rounded-xl py-3 pl-11 pr-4 text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-foreground placeholder:text-muted-foreground/30 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all font-bold"
                     />
                   </div>
                 </div>
 
                 {/* Password */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground block">
-                      Password
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between ml-1">
+                    <label className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
+                      Access Token <span className="text-primary/50">(Password)</span>
                     </label>
-                    <Link to="/forgot-password" className="text-xs text-primary hover:opacity-80 transition-opacity font-medium">
-                      Forgot?
+                    <Link to="/forgot-password" className="text-[10px] font-black text-primary hover:opacity-80 transition-opacity uppercase tracking-widest">
+                      Recovery Protocol
                     </Link>
                   </div>
-                  <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                  <div className="relative group/input">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4 group-focus-within/input:text-primary transition-colors" />
                     <input
                       type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••••"
+                      placeholder="••••••••••••"
                       required
-                      className="w-full bg-muted/50 border border-border rounded-xl py-3 pl-11 pr-11 text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-12 text-foreground placeholder:text-muted-foreground/30 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all font-bold"
                     />
                     <button
                       type="button"
@@ -170,24 +182,26 @@ const SigninPage = () => {
                 <motion.button
                   type="submit"
                   disabled={authLoading}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full mt-2 px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  whileHover={{ scale: 1.01, y: -2 }}
+                  whileTap={{ scale: 0.99 }}
+                  className="w-full mt-4 px-8 py-5 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-[0.3em] shadow-2xl shadow-primary/20 hover:shadow-primary/40 transition-all flex items-center justify-center gap-4 disabled:opacity-50 disabled:cursor-not-allowed group"
                 >
                   {authLoading ? (
-                    <><Loader2 className="w-4 h-4 animate-spin" /><span>Signing In...</span></>
+                    <><Loader2 className="w-4 h-4 animate-spin" /><span>Syncing Neural Link...</span></>
                   ) : (
-                    <><span>Sign In</span><ArrowRight className="w-4 h-4" /></>
+                    <><span>Authorize Session</span><ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" /></>
                   )}
                 </motion.button>
               </form>
 
-              <p className="text-center mt-6 text-sm text-muted-foreground">
-                Don't have an account?{' '}
-                <Link to="/signup" className="text-primary font-semibold hover:opacity-80 transition-opacity">
-                  Create one
-                </Link>
-              </p>
+              <div className="mt-10 pt-10 border-t border-white/5 text-center relative z-10">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">
+                  New Node in the Network?{' '}
+                  <Link to="/signup" className="text-primary font-black hover:underline underline-offset-4 transition-all">
+                    Register Entity
+                  </Link>
+                </p>
+              </div>
             </div>
           </motion.div>
         </div>

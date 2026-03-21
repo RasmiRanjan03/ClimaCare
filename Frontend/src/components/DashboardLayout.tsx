@@ -153,16 +153,22 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       {/* Main content */}
       <main
         className={cn(
-          "flex-1 min-h-screen pt-14 lg:pt-0 transition-all duration-300",
+          "flex-1 min-h-screen pt-14 lg:pt-0 transition-all duration-300 relative overflow-hidden",
           collapsed ? "lg:ml-[72px]" : "lg:ml-[256px]"
         )}
       >
+        {/* Premium Background Accents */}
+        <div className="fixed inset-0 pointer-events-none z-0">
+          <div className="absolute top-[-10%] left-[20%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[120px] animate-pulse" />
+          <div className="absolute bottom-[-10%] right-[10%] w-[40%] h-[40%] bg-secondary/5 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
+        </div>
+
         <motion.div
           key={location.pathname}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="p-4 md:p-8"
+          className="p-4 md:p-8 relative z-10"
         >
           {children}
         </motion.div>

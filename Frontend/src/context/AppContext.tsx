@@ -53,7 +53,7 @@ type AppContextType = {
   environment: environmentData | null;
   setEnvironment: (data: environmentData) => void;
   fetchProfile: () => Promise<void>;
-  updateProfile: (profileData: { name?: string; email?: string }) => Promise<void>;
+  updateProfile: (profileData: { name?: string; email?: string; mobile?: string }) => Promise<void>;
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -229,7 +229,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   // Update user profile
-  const updateProfile = async (profileData: { name?: string; email?: string }) => {
+  const updateProfile = async (profileData: { name?: string; email?: string; mobile?: string }) => {
     setLoading(true); setError("");
     try {
       const res = await axios.put(`${API_URL}/api/users/profile`, profileData, { withCredentials: true });

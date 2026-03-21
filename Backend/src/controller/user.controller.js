@@ -28,13 +28,13 @@ export const getProfile = async (req, res) => {
 // ✅ Update User Profile
 export const updateProfile = async (req, res) => {
   try {
-    const { name, email } = req.body;
+    const { name, email, mobile } = req.body;
 
     // Validate input
-    if (!name && !email) {
+    if (!name && !email && !mobile) {
       return res.status(400).json({ 
         status: 'fail',
-        message: 'Please provide name or email to update' 
+        message: 'Please provide name, email, or mobile to update' 
       });
     }
 
@@ -49,9 +49,21 @@ export const updateProfile = async (req, res) => {
       }
     }
 
+    // Check if mobile is already in use by another user
+    if (mobile) {
+      const existingMobileUser = await User.findOne({ mobile, _id: { $ne: req.user.id } });
+      if (existingMobileUser) {
+        return res.status(400).json({ 
+          status: 'fail',
+          message: 'Mobile number already in use' 
+        });
+      }
+    }
+
     const updateData = {};
     if (name) updateData.name = name;
     if (email) updateData.email = email;
+    if (mobile) updateData.mobile = mobile;
 
     const user = await User.findByIdAndUpdate(
       req.user.id,
