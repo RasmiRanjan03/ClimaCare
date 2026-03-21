@@ -2,7 +2,7 @@ import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, Home, ArrowLeft, Zap } from "lucide-react";
-import ParticleBackground from "@/components/ParticleBackground";
+import ThreeBackground from "@/components/ThreeBackground";
 
 const NotFound = () => {
   const location = useLocation();
@@ -13,11 +13,12 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden flex flex-col items-center justify-center p-4">
-      <ParticleBackground />
-      
+      <ThreeBackground />
+
       {/* Premium Background Accents */}
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] bg-primary/10 rounded-full blur-[160px] animate-pulse" />
+      <div className="fixed inset-0 pointer-events-none z-[1]">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] bg-primary/8 rounded-full blur-[180px] animate-pulse" />
+        <div className="absolute top-[20%] right-[10%] w-[30%] h-[30%] bg-secondary/6 rounded-full blur-[140px] animate-pulse" style={{ animationDelay: '3s' }} />
       </div>
 
       <motion.div
@@ -26,7 +27,7 @@ const NotFound = () => {
         transition={{ duration: 0.5 }}
         className="relative z-10 w-full max-w-lg"
       >
-        <div className="bg-card/30 backdrop-blur-3xl rounded-[3rem] p-12 border border-white/10 shadow-2xl text-center relative overflow-hidden group">
+        <div className="bg-card/30 backdrop-blur-3xl rounded-[3rem] p-12 border border-primary/20 shadow-2xl text-center relative overflow-hidden group gradient-border glow-primary">
           <div className="absolute -top-10 -right-10 p-8 opacity-5 group-hover:scale-110 transition-transform duration-700">
             <AlertTriangle className="w-48 h-48 text-primary" />
           </div>
@@ -46,7 +47,7 @@ const NotFound = () => {
           </h1>
           
           <h2 className="text-2xl font-black text-foreground uppercase tracking-tight mb-4">
-            Coordinate <span className="text-primary italic">Not Found</span>
+            Coordinate <span className="text-gradient-secondary italic">Not Found</span>
           </h2>
           
           <p className="text-[12px] font-bold text-muted-foreground uppercase tracking-widest leading-relaxed mb-10 opacity-70">
@@ -58,7 +59,7 @@ const NotFound = () => {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.3em] shadow-xl shadow-primary/20 flex items-center gap-3 w-full sm:w-auto justify-center"
+                className="px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.3em] shadow-xl shadow-primary/30 glow-primary flex items-center gap-3 w-full sm:w-auto justify-center"
               >
                 <Home className="w-4 h-4" />
                 Return to Base

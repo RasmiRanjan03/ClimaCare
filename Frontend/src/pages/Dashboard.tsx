@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
 import {
   LayoutDashboard,
   Trash2,
@@ -61,10 +64,26 @@ const metrics = [
 
 const Dashboard = () => {
   const [showDetails, setShowDetails] = useState(false);
+  const metricsRef = useRef<HTMLDivElement>(null);
+  const activityRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from(metricsRef.current?.querySelectorAll('.metric-card') ?? [], {
+        y: 50, opacity: 0, stagger: 0.12, duration: 0.7, ease: 'power3.out',
+        scrollTrigger: { trigger: metricsRef.current, start: 'top 85%' },
+      });
+      gsap.from(activityRef.current?.querySelectorAll('.activity-row') ?? [], {
+        x: -20, opacity: 0, stagger: 0.1, duration: 0.6, ease: 'power3.out',
+        scrollTrigger: { trigger: activityRef.current, start: 'top 85%' },
+      });
+    });
+    return () => ctx.revert();
+  }, []);
 
   return (
     <DashboardLayout>
-      <div className="min-h-screen relative overflow-hidden bg-background">
+      <div className="min-h-screen relative overflow-hidden">
         <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto space-y-12">
           {/* Header Section */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -80,7 +99,7 @@ const Dashboard = () => {
                 <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Executive Surveillance Protocol</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight uppercase">
-                Control <span className="text-primary">Center</span>
+                Control <span className="text-gradient-secondary">Center</span>
               </h1>
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                 <Activity className="w-3 h-3 text-primary" />
@@ -97,7 +116,7 @@ const Dashboard = () => {
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setShowDetails(!showDetails)}
-                className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all"
+                className="group relative overflow-hidden flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/30 hover:shadow-primary/50 glow-primary transition-all"
               >
                 <Info className="w-4 h-4 group-hover:rotate-12 transition-transform" />
                 {showDetails ? "Hide Analytics" : "Detailed Intelligence"}
@@ -105,9 +124,10 @@ const Dashboard = () => {
             </motion.div>
           </div>
 
-      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
+      <div ref={metricsRef} className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
         {metrics.map((m, i) => (
-          <GlassCard key={m.title} glowColor={m.glow} delay={i * 0.1}>
+          <div key={m.title} className="metric-card card-3d">
+          <GlassCard glowColor={m.glow} delay={i * 0.1} className="gradient-border h-full">
             <div className="flex items-start justify-between mb-4">
               <div className={cn(
                 "p-2.5 rounded-lg",
@@ -144,6 +164,7 @@ const Dashboard = () => {
               </div>
             </div>
           </GlassCard>
+          </div>
         ))}
       </div>
 
@@ -185,7 +206,7 @@ const Dashboard = () => {
                       <label className="text-xs font-bold text-muted-foreground mb-1.5 block uppercase tracking-wider ml-1">{field.label}</label>
                       <input 
                         type={field.type || "text"}
-                        className="w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all placeholder:text-muted-foreground/50" 
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all placeholder:text-white/20" 
                         placeholder={field.placeholder} 
                       />
                     </motion.div>
@@ -212,13 +233,13 @@ const Dashboard = () => {
         viewport={{ once: true }}
         className="mt-10"
       >
-        <GlassCard hover={false} className="overflow-hidden" glowColor="secondary">
+        <GlassCard hover={false} className="overflow-hidden gradient-border" glowColor="secondary">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
               <Activity className="w-5 h-5 text-secondary" />
               Environmental Interaction Log
             </h3>
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest bg-muted/50 px-3 py-1 rounded-full">Recent</span>
+            <span className="text-xs font-bold text-white/50 uppercase tracking-widest bg-white/5 px-3 py-1 rounded-full">Recent</span>
           </div>
           <div className="space-y-1">
             {[
@@ -233,7 +254,7 @@ const Dashboard = () => {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="flex items-center gap-4 py-3 px-4 rounded-xl hover:bg-muted/30 transition-colors group border-b border-border/10 last:border-0"
+                className="activity-row flex items-center gap-4 py-3 px-4 rounded-xl hover:bg-white/10 transition-colors group border-b border-white/5 last:border-0 card-3d"
               >
                 <div className={cn(
                   "p-2.5 rounded-xl group-hover:scale-110 transition-transform",

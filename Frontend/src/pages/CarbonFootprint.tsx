@@ -76,7 +76,7 @@ const CarbonFootprint = () => {
 
   return (
     <DashboardLayout>
-      <div className="min-h-screen relative overflow-hidden bg-background">
+      <div className="min-h-screen relative overflow-hidden">
         <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto space-y-12">
           {/* Header Section */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -92,7 +92,7 @@ const CarbonFootprint = () => {
                 <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Impact Audit Protocol</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight uppercase">
-                Environmental <span className="text-primary">Audit</span>
+                Environmental <span className="text-gradient-secondary">Audit</span>
               </h1>
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                 <Activity className="w-3 h-3 text-primary" />
@@ -109,7 +109,7 @@ const CarbonFootprint = () => {
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setShowDetails(!showDetails)}
-                className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all"
+                className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/30 hover:shadow-primary/50 glow-primary transition-all"
               >
                 <Activity className="w-4 h-4 group-hover:rotate-12 transition-transform" />
                 {showDetails ? "Close " : "Calculate"}
@@ -160,7 +160,7 @@ const CarbonFootprint = () => {
                 ? (isLowImpact 
                     ? "bg-secondary/10 border-secondary/30 text-secondary shadow-lg shadow-secondary/5" 
                     : "bg-warning/10 border-warning/30 text-warning shadow-lg shadow-warning/5")
-                : "bg-muted/30 border-border/30 text-muted-foreground"
+                : "bg-white/5 border-white/10 text-muted-foreground"
             )}
           >
             {result
@@ -174,7 +174,7 @@ const CarbonFootprint = () => {
         {/* Analytics Breakdown */}
         <div className="lg:col-span-2 grid sm:grid-cols-2 gap-6">
           {/* Sustainability Index */}
-          <GlassCard glowColor="secondary" className="sm:col-span-2 p-8 border-secondary/10 overflow-hidden relative" hover={false}>
+          <GlassCard glowColor="secondary" className="sm:col-span-2 p-8 border-secondary/10 overflow-hidden relative gradient-border" hover={false}>
             <div className="absolute -right-4 -bottom-4 opacity-5 pointer-events-none">
                <Leaf className="w-40 h-40" />
             </div>
@@ -196,12 +196,12 @@ const CarbonFootprint = () => {
               </div>
             </div>
             
-            <div className="relative h-4 bg-muted/30 rounded-full overflow-hidden mb-4 border border-border/10 shadow-inner">
+            <div className="relative h-4 bg-white/5 rounded-full overflow-hidden mb-4 border border-white/10 shadow-inner">
               <motion.div
-                className="absolute inset-y-0 left-0 bg-gradient-to-r from-secondary/50 to-secondary rounded-full"
+                className="absolute inset-y-0 left-0 bg-gradient-to-r from-primary to-secondary rounded-full"
                 initial={{ width: 0 }}
-                animate={{ width: result ? `${result.sustainability_score * 50}%` : "0%" }}
-                transition={{ duration: 1.5, ease: "easeOut" }}
+                animate={{ width: result ? `${result.sustainability_score * 50}%` : '0%' }}
+                transition={{ duration: 1.5, ease: 'easeOut' }}
               />
               <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10" />
             </div>
@@ -214,7 +214,8 @@ const CarbonFootprint = () => {
 
           {/* Vertical Analytics Nodes */}
           {categories.map((c, i) => (
-            <GlassCard key={c.label} glowColor={c.color as any} delay={i * 0.1} className="p-6 border-white/5" hover>
+            <div key={c.label} className="card-3d">
+            <GlassCard glowColor={c.color as any} delay={i * 0.1} className="p-6 border-white/5 gradient-border" hover>
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
                   <div className={cn("p-2.5 rounded-xl", `bg-${c.color}/10 text-${c.color}`)}>
@@ -231,7 +232,7 @@ const CarbonFootprint = () => {
               </div>
               
               <div className="space-y-4">
-                <div className="relative h-2 bg-muted/20 rounded-full overflow-hidden">
+                <div className="relative h-2 bg-white/5 rounded-full overflow-hidden">
                   <motion.div
                     className={cn("absolute inset-y-0 left-0 rounded-full", `bg-${c.color}`)}
                     initial={{ width: 0 }}
@@ -247,6 +248,7 @@ const CarbonFootprint = () => {
                 </div>
               </div>
             </GlassCard>
+            </div>
           ))}
         </div>
       </div>
@@ -294,7 +296,7 @@ const CarbonFootprint = () => {
                         onChange={handleChange}
                         placeholder="0.00"
                         min="0"
-                        className="w-full bg-muted/30 border border-border/50 rounded-xl pl-12 pr-4 py-3.5 text-sm font-black text-foreground focus:ring-2 focus:ring-primary/50 outline-none transition-all shadow-inner"
+                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3.5 text-sm font-black text-foreground focus:ring-2 focus:ring-primary/50 outline-none transition-all shadow-inner"
                       />
                     </div>
                   </div>
@@ -307,7 +309,7 @@ const CarbonFootprint = () => {
                   whileTap={{ scale: 0.98 }}
                   onClick={handleCalculate}
                   disabled={loading}
-                  className="ml-auto flex items-center gap-3 px-10 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-[0.3em] shadow-2xl shadow-primary/20 disabled:opacity-50 transition-all"
+                  className="ml-auto flex items-center gap-3 px-10 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-[0.3em] shadow-2xl shadow-primary/30 glow-primary disabled:opacity-50 transition-all"
                 >
                   {loading ? (
                     <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground" />
@@ -351,7 +353,7 @@ const CarbonFootprint = () => {
                 initial={{ opacity: 0, x: -10 }} 
                 whileInView={{ opacity: 1, x: 0 }} 
                 transition={{ delay: i * 0.1 }}
-                className="flex items-center gap-5 p-4 rounded-2xl hover:bg-muted/20 transition-colors group cursor-default"
+                className="card-3d flex items-center gap-5 p-4 rounded-2xl hover:bg-white/5 transition-colors group cursor-default gradient-border"
               >
                 <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center shrink-0 border border-orange-500/20 group-hover:bg-orange-500 group-hover:text-white transition-all">
                   <t.icon className="w-5 h-5 text-warning group-hover:text-white" />

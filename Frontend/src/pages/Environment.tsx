@@ -71,7 +71,7 @@ const Environment = () => {
 
   return (
     <DashboardLayout>
-      <div className="min-h-screen relative overflow-hidden bg-background">
+      <div className="min-h-screen relative overflow-hidden">
         <div className="relative z-10 p-4 sm:p-8 max-w-7xl mx-auto space-y-12">
           {/* High Risk Popup */}
           <AnimatePresence>
@@ -135,7 +135,7 @@ const Environment = () => {
                 <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Atmosphere Monitoring Protocol</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight uppercase">
-                Environment <span className="text-primary">Monitor</span>
+                Environment <span className="text-gradient-secondary">Monitor</span>
               </h1>
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                 <Sun className="w-3 h-3 text-primary" />
@@ -152,7 +152,7 @@ const Environment = () => {
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setShowDetails(!showDetails)}
-                className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/20 hover:shadow-primary/40 transition-all"
+                className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] shadow-xl shadow-primary/30 hover:shadow-primary/50 glow-primary transition-all"
               >
                 <Building2 className="w-4 h-4 group-hover:rotate-12 transition-transform" />
                 {showDetails ? "Hide Configuration" : "Refine Geospatial"}
@@ -161,7 +161,7 @@ const Environment = () => {
           </div>
 
       <div className="grid lg:grid-cols-3 gap-8">
-        <GlassCard className="flex flex-col items-center justify-center p-8 bg-gradient-to-b from-card/40 to-transparent" hover={false} glowColor="secondary">
+        <GlassCard className="flex flex-col items-center justify-center p-8 bg-gradient-to-b from-white/5 to-transparent gradient-border" hover={false} glowColor="secondary">
           <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-[0.2em] mb-8">Risk Index</h3>
           <div className="relative">
             <CircularProgress value={riskScore} label="Risk" size={200} color={isHighRisk ? "hsl(0, 77%, 62%)" : "hsl(158, 100%, 50%)"} />
@@ -185,7 +185,8 @@ const Environment = () => {
 
         <div className="lg:col-span-2 grid sm:grid-cols-2 gap-6">
           {envMetrics.map((m, i) => (
-            <GlassCard key={m.label} glowColor={m.color} delay={i * 0.1} className="h-full flex flex-col justify-between p-6 group">
+            <div key={m.label} className="card-3d">
+            <GlassCard glowColor={m.color} delay={i * 0.1} className="h-full flex flex-col justify-between p-6 group gradient-border">
               <div className="flex items-center justify-between mb-6">
                 <div className={cn(
                   "p-3 rounded-xl transition-transform group-hover:scale-110",
@@ -207,6 +208,7 @@ const Environment = () => {
                 <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{m.label}</div>
               </div>
             </GlassCard>
+            </div>
           ))}
         </div>
       </div>
@@ -252,7 +254,7 @@ const Environment = () => {
                         <input 
                           type={field.type || "text"}
                           className={cn(
-                            "w-full bg-muted/30 border border-border/50 rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all placeholder:text-muted-foreground/30",
+                            "w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all placeholder:text-white/20",
                             field.icon && "pl-11"
                           )}
                           placeholder={field.placeholder} 
@@ -287,7 +289,7 @@ const Environment = () => {
               <CloudRain className="w-6 h-6 text-primary" />
               Meteorological Forecast
             </h3>
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.3em] bg-muted/30 px-4 py-2 rounded-full border border-border/30">7-Day Outlook</span>
+            <span className="text-[10px] font-bold text-white/50 uppercase tracking-[0.3em] bg-white/5 px-4 py-2 rounded-full border border-white/10">7-Day Outlook</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
@@ -308,7 +310,7 @@ const Environment = () => {
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.05 }}
                     whileHover={{ y: -5, backgroundColor: "rgba(255,255,255,0.05)" }}
-                    className="flex flex-col items-center gap-4 py-6 rounded-2xl border border-border/20 transition-all bg-card/20"
+                    className="card-3d flex flex-col items-center gap-4 py-6 rounded-2xl border border-primary/10 transition-all bg-white/5 gradient-border"
                   >
                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{dayName}</span>
                     <span className="text-3xl filter drop-shadow-md">{day.condition.icon}</span>
