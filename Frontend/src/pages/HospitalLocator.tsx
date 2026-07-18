@@ -60,7 +60,7 @@ const HospitalLocator = () => {
     if (userLocation) {
       fetchNearbyHospitals(userLocation.lat, userLocation.lng, 10000, activeType);
     }
-  }, [activeType, userLocation]);
+  }, [activeType, userLocation, fetchNearbyHospitals]);
 
   const handleFindNearest = async () => {
     if (!userLocation) return;

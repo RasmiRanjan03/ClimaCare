@@ -83,6 +83,7 @@ const Marketplace = () => {
     
     if (token) fetchMyActivity();
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isNearbyFilterActive, radius]);
 
   const fetchNearbyProducts = async () => {

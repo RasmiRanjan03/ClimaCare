@@ -194,7 +194,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = async () => {
-    try { await axios.post(`${API_URL}/api/auth/logout`); } catch (_) {}
+    try { await axios.post(`${API_URL}/api/auth/logout`); } catch (_) { /* ignore */ }
     document.cookie = 'token=; path=/; max-age=0';
     document.cookie = 'user=; path=/; max-age=0';
     localStorage.removeItem('token');
@@ -303,10 +303,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     } finally { setLoading(false); }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { fetchAllDustbins(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (location) { fetchEnvironmentData(location.lat, location.lng); } }, [location]);
   useEffect(() => { getCurrentLocation(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { checkAuth(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { fetchAllHospitals(); }, []);
 
   useEffect(() => {
