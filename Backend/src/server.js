@@ -1,10 +1,13 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+import './config/env.js'; // Validate environment variables on startup
 import express from 'express';
 import mongoose from 'mongoose';
 import cookies from 'cookie-parser';
 import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import { v2 as cloudinary } from 'cloudinary';
 import dustbinRoutes from './routes/dustbin.routes.js';
 import authRoutes from './routes/auth.routes.js';
@@ -14,8 +17,25 @@ import hospitalRoute from './routes/hospital.routes.js';
 import weatherRoutes from './routes/weather.routes.js';
 import productRoutes from './routes/product.routes.js';
 import routeRoutes from './routes/route.routes.js';
+import { errorResponse } from './utils/response.js';
 
 const app = express();
+
+// Enable security headers with Helmet
+app.use(helmet());
+
+// Configure Rate Limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 200, // Limit each IP to 200 requests per windowMs
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests from this IP, please try again after 15 minutes.'
+  }
+});
+app.use('/api/', limiter);
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_NAME,
@@ -23,8 +43,23 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_SECRET
 });
 
+// Configure CORS properly
+const allowedOrigins = process.env.ALLOWED_ORIGINS 
+  ? process.env.ALLOWED_ORIGINS.split(',') 
+  : ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:5174', 'http://localhost:8080', 'http://localhost:5002', 'http://127.0.0.1:8080'];
+
+if (process.env.CORS_ORIGIN && !allowedOrigins.includes(process.env.CORS_ORIGIN)) {
+  allowedOrigins.push(process.env.CORS_ORIGIN);
+}
+
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:5173','http://localhost:5174','http://localhost:8080','http://localhost:5002'],
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
@@ -47,7 +82,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get('/',(req,res)=>{
+app.get('/', (req, res) => {
   res.send('Welcome to the Waste Management System API');
 });
 
@@ -63,22 +98,26 @@ app.use('/api/hospital', hospitalRoute);
 app.use('/api/weather', weatherRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/routes', routeRoutes);
+
 app.use((req, res) => {
   res.status(404).json({ 
-    status: 'error', 
+    success: false, 
     message: `Route ${req.method} ${req.path} not found` 
   });
 });
 
+// Global Error Handler returning consistent json structures
 app.use((err, req, res, next) => {
-  console.error(' Server Error:', err);
   const statusCode = err.statusCode || err.status || 500;
-  const message = err.message || 'Internal Server Error';
+  const message = err.message || 'Something went wrong.';
   
-  res.status(statusCode).json({
-    status: 'error',
-    message: message,
-    ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
+  if (process.env.NODE_ENV === 'development') {
+    console.error('❌ Server Error Log:', err);
+  }
+  
+  return res.status(statusCode).json({
+    success: false,
+    message: process.env.NODE_ENV === 'development' ? message : 'Something went wrong.'
   });
 });
 
@@ -93,7 +132,6 @@ mongoose.connect(process.env.MONGO_URI, {
     const server = app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
       console.log(`Health check: http://localhost:${PORT}/api/health`);
-      console.log(`Database: ${process.env.MONGO_URI}`);
     });
     
     server.setTimeout(300000);

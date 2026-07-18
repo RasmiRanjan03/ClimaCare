@@ -1,124 +1,149 @@
-import { useRef, useEffect } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import gsap from "gsap";
 
-// ── Single Crystal ──────────────────────────────────────────────────────────
-interface CrystalProps {
-  position: [number, number, number];
-  color: string;
-  emissive: string;
-  scale?: number;
-  speed?: number;
-}
-
-function Crystal({ position, color, emissive, scale = 1, speed = 1 }: CrystalProps) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const startY = position[1];
+export default function FloatingCrystals() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!meshRef.current) return;
-    // GSAP float
-    gsap.to(meshRef.current.position, {
-      y: startY + 0.4 * scale,
-      duration: 2.5 / speed,
-      yoyo: true,
-      repeat: -1,
-      ease: "sine.inOut",
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    let width = container.clientWidth || window.innerWidth;
+    let height = container.clientHeight || window.innerHeight;
+
+    // 1️⃣ Setup Scene, Camera, Renderer
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 100);
+    camera.position.z = 6;
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: false,
+      alpha: true,
+      powerPreference: "high-performance"
     });
-    // GSAP initial fade-in
-    gsap.fromTo(
-      meshRef.current.scale,
-      { x: 0, y: 0, z: 0 },
-      { x: scale, y: scale, z: scale, duration: 1.2, ease: "elastic.out(1, 0.5)" }
-    );
-  }, [scale, speed, startY]);
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  useFrame((_, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.6 * speed;
-      meshRef.current.rotation.x += delta * 0.2 * speed;
-    }
-  });
+    // 2️⃣ Lights
+    const ambientLight = new THREE.AmbientLight(0x404040, 1.5);
+    scene.add(ambientLight);
 
-  return (
-    <mesh ref={meshRef} position={position} scale={0}>
-      <octahedronGeometry args={[0.35, 0]} />
-      <meshStandardMaterial
-        color={color}
-        emissive={emissive}
-        emissiveIntensity={0.6}
-        roughness={0.1}
-        metalness={0.9}
-        transparent
-        opacity={0.85}
-      />
-    </mesh>
-  );
-}
+    const dirLight1 = new THREE.DirectionalLight(0x22c55e, 2); // Emerald light
+    dirLight1.position.set(5, 5, 5);
+    scene.add(dirLight1);
 
-// ── Small decorative ring ────────────────────────────────────────────────────
-function Ring({ position }: { position: [number, number, number] }) {
-  const ref = useRef<THREE.Mesh>(null);
-  useFrame((_, delta) => {
-    if (ref.current) {
-      ref.current.rotation.x += delta * 0.5;
-      ref.current.rotation.z += delta * 0.3;
-    }
-  });
-  return (
-    <mesh ref={ref} position={position}>
-      <torusGeometry args={[0.28, 0.04, 16, 48]} />
-      <meshStandardMaterial
-        color="#f59e0b"
-        emissive="#f59e0b"
-        emissiveIntensity={0.5}
-        roughness={0.1}
-        metalness={0.8}
-      />
-    </mesh>
-  );
-}
+    const dirLight2 = new THREE.DirectionalLight(0xa855f7, 1.5); // Violet light
+    dirLight2.position.set(-5, -3, 3);
+    scene.add(dirLight2);
 
-// ── The full 3D scene ────────────────────────────────────────────────────────
-function Scene() {
-  return (
-    <>
-      <ambientLight intensity={0.4} />
-      <pointLight position={[5, 5, 5]} intensity={1.5} color="#22c55e" />
-      <pointLight position={[-5, -3, 3]} intensity={1.0} color="#a855f7" />
-      <pointLight position={[0, 5, -5]} intensity={0.8} color="#f59e0b" />
+    // 3️⃣ Geometries & Materials for Crystals
+    const crystalGeom = new THREE.OctahedronGeometry(0.35, 0);
+    
+    const greenMat = new THREE.MeshStandardMaterial({
+      color: 0x16a34a,
+      emissive: 0x22c55e,
+      emissiveIntensity: 0.3,
+      roughness: 0.2,
+      metalness: 0.8,
+      flatShading: true
+    });
 
-      {/* Emerald crystals */}
-      <Crystal position={[-2.5, 0.5, 0]} color="#16a34a" emissive="#22c55e" scale={1.1} speed={0.9} />
-      <Crystal position={[2.8, -0.8, -1]} color="#15803d" emissive="#22c55e" scale={0.75} speed={1.3} />
+    const violetMat = new THREE.MeshStandardMaterial({
+      color: 0x7c3aed,
+      emissive: 0xa855f7,
+      emissiveIntensity: 0.3,
+      roughness: 0.2,
+      metalness: 0.8,
+      flatShading: true
+    });
 
-      {/* Violet crystals */}
-      <Crystal position={[1.8, 1.2, 0.5]} color="#7c3aed" emissive="#a855f7" scale={0.9} speed={1.1} />
-      <Crystal position={[-1.5, -1.2, -0.5]} color="#6d28d9" emissive="#a855f7" scale={0.6} speed={0.8} />
+    // Create 3 meshes
+    const meshes: { mesh: THREE.Mesh; startY: number; floatSpeed: number; rotSpeed: number }[] = [];
 
-      {/* Gold ring accents */}
-      <Ring position={[0, 0.8, -0.5]} />
-      <Ring position={[-3.2, -0.3, 0.3]} />
-    </>
-  );
-}
+    const positions: [number, number, number][] = [
+      [-2, 1, 0],
+      [2, -1, -0.5],
+      [1.5, 1.5, 0.2]
+    ];
 
-// ── Exported wrapper ─────────────────────────────────────────────────────────
-export default function FloatingCrystals() {
+    const mats = [greenMat, greenMat, violetMat];
+
+    positions.forEach((pos, idx) => {
+      const mesh = new THREE.Mesh(crystalGeom, mats[idx]);
+      mesh.position.set(...pos);
+      scene.add(mesh);
+      meshes.push({
+        mesh,
+        startY: pos[1],
+        floatSpeed: 0.8 + idx * 0.2,
+        rotSpeed: 0.4 + idx * 0.1
+      });
+    });
+
+    // 4️⃣ Animation Loop
+    let animationId: number;
+    const clock = new THREE.Clock();
+
+    const animate = () => {
+      const elapsedTime = clock.getElapsedTime();
+
+      meshes.forEach(({ mesh, startY, floatSpeed, rotSpeed }) => {
+        // Soft float
+        mesh.position.y = startY + Math.sin(elapsedTime * floatSpeed) * 0.25;
+        // Rotation
+        mesh.rotation.y = elapsedTime * 0.5 * rotSpeed;
+        mesh.rotation.x = elapsedTime * 0.2 * rotSpeed;
+      });
+
+      renderer.render(scene, camera);
+      animationId = requestAnimationFrame(animate);
+    };
+
+    animate();
+
+    // 5️⃣ Resize Handler
+    const handleResize = () => {
+      if (!containerRef.current) return;
+      width = containerRef.current.clientWidth || window.innerWidth;
+      height = containerRef.current.clientHeight || window.innerHeight;
+
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    };
+
+    const resizeObserver = new ResizeObserver(() => handleResize());
+    resizeObserver.observe(container);
+
+    // 6️⃣ Dispose on unmount
+    return () => {
+      cancelAnimationFrame(animationId);
+      resizeObserver.disconnect();
+
+      // Dispose assets
+      crystalGeom.dispose();
+      greenMat.dispose();
+      violetMat.dispose();
+      renderer.dispose();
+
+      meshes.forEach(({ mesh }) => {
+        scene.remove(mesh);
+      });
+    };
+  }, []);
+
   return (
     <div
-      className="absolute inset-0 pointer-events-none"
-      style={{ zIndex: 5 }}
+      ref={containerRef}
+      className="absolute inset-0 pointer-events-none w-full h-full z-[5]"
       aria-hidden
     >
-      <Canvas
-        camera={{ position: [0, 0, 6], fov: 55 }}
-        gl={{ antialias: true, alpha: true }}
-        style={{ background: "transparent" }}
-      >
-        <Scene />
-      </Canvas>
+      <canvas ref={canvasRef} className="w-full h-full" />
     </div>
   );
 }

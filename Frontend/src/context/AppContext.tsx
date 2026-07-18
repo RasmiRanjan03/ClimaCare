@@ -83,7 +83,46 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
+  // Configure Axios defaults & interceptors
   axios.defaults.withCredentials = true;
+
+  useEffect(() => {
+    const requestInterceptor = axios.interceptors.request.use(
+      (config) => {
+        const localToken = localStorage.getItem('token');
+        if (localToken) {
+          config.headers.Authorization = `Bearer ${localToken}`;
+        }
+        return config;
+      },
+      (err) => Promise.reject(err)
+    );
+
+    const responseInterceptor = axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response && error.response.status === 401) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          setToken(false);
+          setUser(null);
+          
+          toast.error("Session expired or unauthorized. Please log in again.");
+          
+          const path = window.location.pathname;
+          if (path !== '/' && path !== '/signin' && path !== '/signup') {
+            window.location.href = '/signin';
+          }
+        }
+        return Promise.reject(error);
+      }
+    );
+
+    return () => {
+      axios.interceptors.request.eject(requestInterceptor);
+      axios.interceptors.response.eject(responseInterceptor);
+    };
+  }, []);
 
   const getCurrentLocation = () => {
     if (!navigator.geolocation) { setError("Geolocation not supported"); return; }
@@ -97,7 +136,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true); setError("");
     try {
       const res = await axios.post(`${API_URL}/api/ai/aqi`, { latitude: lat, longitude: lng });
-      if(res.data.status === 'success')
+      if(res.data.status === 'success' || res.data.success)
       setEnvironment(res.data.data);
     else {  
       setError('Failed to fetch environment data');}
@@ -106,28 +145,47 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     } finally { setLoading(false); }
   }
   const checkAuth = async () => {
+    const localToken = localStorage.getItem('token');
+    const localUser = localStorage.getItem('user');
+    if (!localToken || !localUser) {
+      setToken(false);
+      setUser(null);
+      return;
+    }
+
     try {
-      const res = await axios.get(`${API_URL}/api/auth/checkAuth`, { withCredentials: true });
-      if (res.data.status === 'success') {
-        setToken(true);
+      setToken(true);
+      setUser(JSON.parse(localUser));
+
+      const res = await axios.get(`${API_URL}/api/auth/checkAuth`);
+      if (res.data.success || res.data.status === 'success') {
         setUser(res.data.data.user);
+        localStorage.setItem('user', JSON.stringify(res.data.data.user));
       } else {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
         setToken(false);
         setUser(null);
       }
     } catch {
-      setToken(false);
-      setUser(null);
+      setToken(true);
+      try {
+        setUser(JSON.parse(localUser));
+      } catch {
+        setToken(false);
+        setUser(null);
+      }
     }
   };
 
   const login = async (email: string, password: string) => {
     try {
-      const { data } = await axios.post(`${API_URL}/api/auth/login`, { email, password }, { withCredentials: true });
-      if (data.status === 'success') {
+      const { data } = await axios.post(`${API_URL}/api/auth/login`, { email, password });
+      if (data.status === 'success' || data.success) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.data.user));
         setToken(true);
         setUser(data.data.user);
-        document.cookie = `user=${encodeURIComponent(JSON.stringify(data.data.user))}; path=/; max-age=${7 * 24 * 60 * 60}`;
         toast.success('Logged in successfully!');
       }
     } catch (err: any) {
@@ -139,6 +197,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     try { await axios.post(`${API_URL}/api/auth/logout`); } catch (_) {}
     document.cookie = 'token=; path=/; max-age=0';
     document.cookie = 'user=; path=/; max-age=0';
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     setToken(false);
     setUser(null);
     toast.success('Logged out successfully!');
@@ -197,12 +257,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     } finally { setLoading(false); }
   };
 
-  // Fetch nearby hospitals by user location
-  const fetchNearbyHospitals = async (lat: number, lon: number, radius = 10000): Promise<Hospital[]> => {
+  const fetchNearbyHospitals = async (lat: number, lon: number, radius = 10000, type = 'hospital'): Promise<Hospital[]> => {
     setLoading(true); setError("");
     try {
       const res = await axios.get(`${API_URL}/api/hospital/nearby`, {
-        params: { lat, lon, radius }
+        params: { lat, lon, radius, type }
       });
       if (res.data.success) {
         setHospitals(res.data.data);
@@ -210,7 +269,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       }
       return [];
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch nearby hospitals');
+      setError(err.response?.data?.message || 'Failed to fetch emergency locations');
       return [];
     } finally { setLoading(false); }
   };

@@ -48,6 +48,7 @@ const HospitalLocator = () => {
   const [selected, setSelected] = useState<number | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [activeType, setActiveType] = useState<'hospital' | 'shelter'>('hospital');
 
   useEffect(() => {
     getCurrentPosition()
@@ -55,9 +56,15 @@ const HospitalLocator = () => {
       .catch(() => setUserLocation({ lat: 20.132025, lng: 85.596907 }));
   }, []);
 
+  useEffect(() => {
+    if (userLocation) {
+      fetchNearbyHospitals(userLocation.lat, userLocation.lng, 10000, activeType);
+    }
+  }, [activeType, userLocation]);
+
   const handleFindNearest = async () => {
     if (!userLocation) return;
-    await fetchNearbyHospitals(userLocation.lat, userLocation.lng, 10000);
+    await fetchNearbyHospitals(userLocation.lat, userLocation.lng, 10000, activeType);
   };
 
   const selectedHospital = hospitals.find((h) => h.id === selected);
@@ -77,10 +84,10 @@ const HospitalLocator = () => {
                 <div className="p-2 bg-primary/10 rounded-xl border border-primary/20">
                   <Building2 className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Medical Response Protocol</span>
+                <span className="text-[10px] font-black uppercase tracking-[0.4em] opacity-70">Medical &amp; Shelter Response</span>
               </div>
               <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight uppercase">
-                Medical <span className="text-gradient-secondary">Sentinel</span>
+                Emergency <span className="text-gradient-secondary">Sentinel</span>
               </h1>
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                 <Activity className="w-3 h-3 text-primary" />
@@ -91,8 +98,30 @@ const HospitalLocator = () => {
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex flex-wrap gap-3"
+              className="flex flex-wrap gap-4 items-center"
             >
+              {/* Type Switcher */}
+              <div className="flex bg-white/5 border border-white/10 p-1 rounded-xl">
+                <button
+                  onClick={() => setActiveType('hospital')}
+                  className={cn(
+                    "px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all",
+                    activeType === 'hospital' ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  Hospitals
+                </button>
+                <button
+                  onClick={() => setActiveType('shelter')}
+                  className={cn(
+                    "px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all",
+                    activeType === 'shelter' ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  Shelters
+                </button>
+              </div>
+
               <motion.button
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}

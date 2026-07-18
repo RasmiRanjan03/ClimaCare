@@ -1,7 +1,40 @@
 // backend/controller/ai.controller.js
 import axios from 'axios';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-const FASTAPI_URL = "http://127.0.0.1:8000/predict-carbon"
+import { z } from 'zod';
+import { successResponse, errorResponse } from '../utils/response.js';
+
+const FASTAPI_URL = "http://127.0.0.1:8000/predict-carbon";
+
+// ── Zod Validation Schemas ──────────────────────────────────────────────────
+
+export const aqiInputSchema = z.object({
+  latitude: z.number({ required_error: 'latitude is required' }).min(-90).max(90),
+  longitude: z.number({ required_error: 'longitude is required' }).min(-180).max(180)
+});
+
+export const chatInputSchema = z.object({
+  message: z.string({ required_error: 'message is required' }).min(1, 'message cannot be empty')
+});
+
+export const carbonInputSchema = z.object({
+  meat_meals_per_week: z.number({ required_error: 'meat_meals_per_week is required' }).min(0),
+  dairy_consumption: z.number({ required_error: 'dairy_consumption is required' }).min(0),
+  veg_consumption: z.number({ required_error: 'veg_consumption is required' }).min(0),
+  car_km_per_week: z.number({ required_error: 'car_km_per_week is required' }).min(0),
+  public_transport_km: z.number({ required_error: 'public_transport_km is required' }).min(0),
+  electricity_kwh: z.number({ required_error: 'electricity_kwh is required' }).min(0),
+  plastic_waste_kg: z.number({ required_error: 'plastic_waste_kg is required' }).min(0),
+});
+
+const carbonResponseSchema = z.object({
+  annual_carbon_emission_kg: z.number(),
+  impact_level: z.string(),
+  sustainability_score: z.number(),
+});
+
+// ── AQI Calculation Helper ──────────────────────────────────────────────────
+
 function calculateAQI_PM25(pm25) {
   let mockdata = {
     aqi: 54,
@@ -13,7 +46,7 @@ function calculateAQI_PM25(pm25) {
     hdescription: "Normal",
     uvIndex: 5,
     uvDescription: "Moderate"
-  }
+  };
   if (pm25 <= 30) {
     mockdata.aqi = Math.round((50 / 30) * pm25 * 1.7);
     mockdata.status = "Good";
@@ -42,18 +75,20 @@ function calculateAQI_PM25(pm25) {
 
   return mockdata;
 }
+
+// ── Controllers ─────────────────────────────────────────────────────────────
+
 export const getAQI = async (req, res) => {
   try {
-    const { latitude, longitude } = req.body;
-    console.log(`Received AQI request for coordinates: (${latitude}, ${longitude})`);
+    const validated = aqiInputSchema.parse(req.body);
+    const { latitude, longitude } = validated;
 
-    // For the hackathon, you can return mock data or connect to an API like OpenWeather
-    // Example Mock Data:
     const aqiResponse = await axios.get(`http://api.openweathermap.org/data/2.5/air_pollution?lat=${latitude}&lon=${longitude}&appid=${process.env.OPENWEATHER_API_KEY}`);
     const mockdata = calculateAQI_PM25(aqiResponse.data.list[0].components.pm2_5);
-    console.log(`Calculated AQI: ${mockdata.aqi} for coordinates: (${latitude}, ${longitude})`);
+    
     const gettemp = await axios.get(`https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${process.env.OPENWEATHER_API_KEY}&units=metric`);
     mockdata.temp = gettemp.data.main.temp;
+    
     if (mockdata.temp <= 0) {
       mockdata.tdescription = "Freezing";
     } else if (mockdata.temp <= 15) {
@@ -65,6 +100,7 @@ export const getAQI = async (req, res) => {
     } else {
       mockdata.tdescription = "Scorching";
     }
+    
     mockdata.humidity = gettemp.data.main.humidity;
     if (mockdata.humidity <= 30) {
       mockdata.hdescription = "Low";
@@ -73,8 +109,10 @@ export const getAQI = async (req, res) => {
     } else {
       mockdata.hdescription = "High";
     }
+    
     const uvres = await axios.get(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=uv_index`);
     mockdata.uvIndex = uvres.data.current.uv_index;
+    
     if (mockdata.uvIndex <= 2) {
       mockdata.uvDescription = "Low";
     } else if (mockdata.uvIndex <= 5) {
@@ -84,33 +122,40 @@ export const getAQI = async (req, res) => {
     } else {
       mockdata.uvDescription = "Very High";
     }
-    res.status(200).json({
-      status: 'success',
-      data: mockdata
-    });
+
+    return successResponse(res, 'AQI metrics retrieved successfully', mockdata);
   } catch (error) {
-    res.status(500).json({ message: "Failed to fetch AQI data" });
+    if (process.env.NODE_ENV === 'development') {
+      console.error('getAQI Error:', error);
+    }
+    return errorResponse(res, 'Failed to fetch AQI data', error, 500);
   }
 };
-export const weattherforcast = async (req, res) => {
-  try {
-    const { latitude, longitude } = req.body;
-    console.log(`Received weather forecast request for coordinates: (${latitude}, ${longitude})`);
-    const response = await axios.get(`https://api.openweathermap.org/data/2.5/forecast?lat=${latitude}&lon=${longitude}&appid=${process.env.OPENWEATHER_API_KEY}&units=metric`);
-  }
-  catch (error) {
-    res.status(500).json({ message: "Failed to fetch weather forecast data" });
+
+// Generative AI Call with Retry
+const generateContentWithRetry = async (model, message, retries = 3, backoff = 1000) => {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const result = await model.generateContent(message);
+      return result;
+    } catch (err) {
+      if (i === retries - 1) throw err;
+      console.warn(`[AI Chat] Retry ${i + 1} failed. Error: ${err.message}`);
+      await new Promise(resolve => setTimeout(resolve, backoff * Math.pow(2, i)));
+    }
   }
 };
 
 export const chatWithAI = async (req, res) => {
   try {
-    const { message } = req.body;
+    const validated = chatInputSchema.parse(req.body);
+    const { message } = validated;
 
-    if (!process.env.GEMINI_API_KEY) {
-      console.warn("GEMINI_API_KEY not found in environment variables. Falling back to placeholder.");
+    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY.trim() === '') {
+      console.warn("[AI Chat] GEMINI_API_KEY is empty/missing. Returning friendly response.");
       return res.status(200).json({
-        reply: `This is a placeholder AI response to: "${message}". Please set GEMINI_API_KEY in the backend .env to enable true AI.`
+        success: false,
+        message: "AI service is temporarily unavailable."
       });
     }
 
@@ -120,27 +165,49 @@ export const chatWithAI = async (req, res) => {
       systemInstruction: "You are the ClimaCare AI assistant, an expert in environmental sustainability, carbon footprint reduction, and waste management. You help users navigate the ClimaCare dashboard, analyze their environmental metrics, and offer actionable advice to live more sustainably. Keep responses concise, supportive, and formatted cleanly. Do not use markdown headers unless necessary."
     });
 
-    const result = await model.generateContent(message);
+    const result = await generateContentWithRetry(model, message);
     const reply = result.response.text();
 
-    res.status(200).json({ reply });
+    return res.status(200).json({
+      success: true,
+      reply
+    });
   } catch (error) {
-    console.error("AI Chat failed:", error);
-    res.status(500).json({ message: "AI Chat failed", error: error.message });
+    if (process.env.NODE_ENV === 'development') {
+      console.error("[AI Chat] Detailed Error:", error);
+    }
+    return res.status(200).json({
+      success: false,
+      message: "AI service is temporarily unavailable."
+    });
   }
 };
 
 export const calculateCarbonFootprint = async (req, res) => {
   try {
-    const payload = req.body;
-    console.log("Received payload for carbon footprint calculation:", payload);
-    const response = await axios.post(FASTAPI_URL, payload);
-    res.status(200).json({
-      status: 'success',
-      data: response.data
-    });
-    console.log("Carbon footprint calculation successful:", response.data);
+    const validatedPayload = carbonInputSchema.parse(req.body);
+    
+    console.log("[AI Prediction] Sending request to FastAPI:", validatedPayload);
+    const response = await axios.post(FASTAPI_URL, validatedPayload, { timeout: 8000 });
+    
+    // Validate response schema
+    const validatedResponse = carbonResponseSchema.parse(response.data);
+    
+    return successResponse(res, 'Carbon footprint calculated successfully', validatedResponse);
   } catch (error) {
-    res.status(500).json({ message: "Failed to calculate carbon footprint" });
+    if (process.env.NODE_ENV === 'development') {
+      console.error("[AI Prediction] Error:", error);
+    }
+    
+    // Distinguish between validation errors and external FastAPI failures
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid payload structure or invalid response from AI model',
+        errors: error.errors
+      });
+    }
+    
+    return errorResponse(res, 'Failed to calculate carbon footprint', error, 500);
   }
-}
+};
