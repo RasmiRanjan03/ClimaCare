@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, X, Send, Loader2, Sparkles } from 'lucide-react';
 import GlassCard from './GlassCard';
 import { cn } from '@/lib/utils';
-import { useAppContext } from '@/context/AppContext';
+
+import axios from 'axios';
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -12,7 +13,6 @@ export default function Chatbot() {
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { token } = useAppContext();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -33,16 +33,9 @@ export default function Chatbot() {
     setIsLoading(true);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/ai/chat`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        credentials: 'include',
-        body: JSON.stringify({ message: userMsg })
+      const { data } = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/ai/chat`, {
+        message: userMsg
       });
-      const data = await response.json();
       
       setMessages(prev => [...prev, { role: 'ai', text: data.reply || data.message || "I couldn't process that." }]);
     } catch (error) {

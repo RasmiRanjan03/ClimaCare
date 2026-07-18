@@ -27,12 +27,12 @@ export const signup = async (req, res) => { // REMOVED 'next'
     const userResponse = newUser.toObject();
     delete userResponse.password;
     res.cookie('token', token, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-            path:'/',
-            maxAge: 60 * 60 * 1000
-        });
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      path: '/',
+      maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+    });
     return res.status(201).json({ 
       status: 'success', 
       token, 
@@ -86,12 +86,12 @@ export const login = async (req, res) => {
     const userResponse = user.toObject();
     delete userResponse.password;
     res.cookie('token', token, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-            path:'/',
-            maxAge: 60 * 60 * 1000
-        });
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      path: '/',
+      maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+    });
 
     return res.status(200).json({ 
       status: 'success', 
@@ -103,6 +103,28 @@ export const login = async (req, res) => {
     return res.status(500).json({ 
       status: 'fail',
       message: error.message || 'Login failed' 
+    });
+  }
+};
+
+export const logout = async (req, res) => {
+  try {
+    res.cookie('token', '', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      path: '/',
+      expires: new Date(0)
+    });
+    return res.status(200).json({
+      status: 'success',
+      message: 'Logged out successfully'
+    });
+  } catch (error) {
+    console.error('Logout Error:', error);
+    return res.status(500).json({
+      status: 'fail',
+      message: error.message || 'Logout failed'
     });
   }
 };

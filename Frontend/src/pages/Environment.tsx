@@ -33,7 +33,8 @@ const Environment = () => {
         setForecastLoading(true);
         const lat = location?.lat || 20.2105;
         const lon = location?.lng || 85.6812;
-        const response = await fetch(`http://localhost:5000/api/weather/forecast?lat=${lat}&lon=${lon}`);
+        const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const response = await fetch(`${apiBaseUrl}/api/weather/forecast?lat=${lat}&lon=${lon}`);
         const data = await response.json();
         if (data.status === 'success') {
           setForecast(data.data);

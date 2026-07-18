@@ -6,54 +6,44 @@ export const protect = async (req, res, next) => {
   try {
     let token;
 
-    // 1️⃣ Extract token from Authorization header
-    token= req.cookies.token
+    // Extract token from Authorization header or cookie
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      token = req.headers.authorization.split(' ')[1];
+    } else {
+      token = req.cookies.token;
+    }
 
-    // Check if token exists
-    if (!token) {
+    // Check if token exists or is a boolean placeholder
+    if (!token || token === 'null' || token === 'undefined' || token === 'true') {
       return res.status(401).json({ 
-        status: 'fail', 
-        message: 'You are not logged in. Please log in to access this resource.' 
+        success: false, 
+        message: 'Authentication required.' 
       });
     }
-    console.log('🔐 Token found:', token);
 
-    // 2️⃣ Verify token
+    // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // 3️⃣ Check if user still exists
+    // Check if user still exists
     const currentUser = await User.findById(decoded.id);
     if (!currentUser) {
       return res.status(401).json({
-        status: 'fail',
-        message: 'The user belonging to this token no longer exists.'
+        success: false,
+        message: 'Authentication required.'
       });
     }
 
-    // 4️⃣ Attach user to request and proceed
+    // Attach user to request and proceed
     req.user = currentUser;
     next();
 
   } catch (error) {
-    // Handle specific JWT errors
-    if (error.name === 'TokenExpiredError') {
-      return res.status(401).json({ 
-        status: 'fail',
-        message: 'Your token has expired. Please log in again.' 
-      });
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Auth Middleware Error:', error.message || error);
     }
-
-    if (error.name === 'JsonWebTokenError') {
-      return res.status(401).json({ 
-        status: 'fail',
-        message: 'Invalid token. Please log in again.' 
-      });
-    }
-    
-    console.error('Auth Middleware Error:', error);
-    res.status(401).json({ 
-      status: 'fail', 
-      message: 'Authentication failed. Please log in.' 
+    return res.status(401).json({ 
+      success: false, 
+      message: 'Authentication required.' 
     });
   }
 };

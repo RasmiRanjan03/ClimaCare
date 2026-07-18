@@ -42,7 +42,7 @@ const Marketplace = () => {
     image: null as File | null
   });
 
-  const API_URL = 'http://localhost:5000';
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
   const fetchProducts = async () => {
     try {
@@ -83,6 +83,7 @@ const Marketplace = () => {
     
     if (token) fetchMyActivity();
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, isNearbyFilterActive, radius]);
 
   const fetchNearbyProducts = async () => {
